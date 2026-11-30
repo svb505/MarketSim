@@ -33,6 +33,7 @@ private:
 	bool showDev = false;
 	bool showOther = false;
 	bool showStat = false;
+	bool recoveryStat = false;
 
 	float minValue = 0.0f;
 	float maxValue = 2000.0f;
@@ -272,7 +273,7 @@ public:
 		ImGui::Begin(returnStringFromLang("MAIN_WIN").c_str());
 
 		ImGui::Checkbox(returnStringFromLang("OPEN_STORE").c_str(), &isOpen);
-		ImGui::Checkbox("Set winter mode", &isWinter);
+		ImGui::Checkbox(returnStringFromLang("WINTER_MODE").c_str(), &isWinter);
 
 		sectionTitle(returnStringFromLang("WINDOWS").c_str());
 		const float spacing = ImGui::GetStyle().ItemSpacing.x;
@@ -288,6 +289,7 @@ public:
 			toggleSmall(returnStringFromLang("PRICE").c_str(), showPrices, true);
 			toggleSmall(returnStringFromLang("NAMES").c_str(), showNames, true);
 			toggleSmall(returnStringFromLang("STATISTICK").c_str(), showStat, true);
+			toggleSmall(returnStringFromLang("RECOVERY_LANG").c_str(), recoveryStat, true);
 			toggleSmall(returnStringFromLang("OTHER").c_str(), showOther, false);
 
 			if (getBoolFromJson("DEVMODE"))
@@ -553,7 +555,15 @@ public:
 		ImGui::End();
 		popStyle();
 	} 
+	void openPopUp(){
+		if (ImGui::BeginPopupModal("Message", nullptr, ImGuiWindowFlags_AlwaysAutoResize)){
+    	ImGui::Text("Language config revovered successfully!");
 
+    	if (ImGui::Button("OK")) ImGui::CloseCurrentPopup();
+
+    	ImGui::EndPopup();
+	}
+	}
 	void renderAll(FPS& fps, FPVDrone& drone, BuildingSettings& buildSettings,
 		Building& build, Sound& sound) {
 		renderMainWindow(fps, drone, buildSettings);
@@ -564,9 +574,17 @@ public:
 		renderOtherWindow(build);
 		renderDevWindow(fps.deltaTime, sound);
 		renderStatistickWin();
+		openPopUp();
 
 		const float spacing = ImGui::GetStyle().ItemSpacing.x;
 
 		renderBuyingWindow(drone, buildSettings, spacing);
+
+		if(recoveryStat){
+			recoveryLang();
+			recoveryStat = false;
+
+			ImGui::OpenPopup("Message");
+		}
 	}
 };
