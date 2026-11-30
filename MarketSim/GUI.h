@@ -288,9 +288,9 @@ public:
 			toggleSmall(returnStringFromLang("PERF").c_str(), showPerformance, false);
 			toggleSmall(returnStringFromLang("PRICE").c_str(), showPrices, true);
 			toggleSmall(returnStringFromLang("NAMES").c_str(), showNames, true);
-			toggleSmall(returnStringFromLang("STATISTICK").c_str(), showStat, true);
+			toggleSmall(returnStringFromLang("STATISTICK").c_str(), showStat, false);
 			toggleSmall(returnStringFromLang("RECOVERY_LANG").c_str(), recoveryStat, true);
-			toggleSmall(returnStringFromLang("OTHER").c_str(), showOther, false);
+			toggleSmall(returnStringFromLang("OTHER").c_str(), showOther, true);
 
 			if (getBoolFromJson("DEVMODE"))
 				toggleSmall("DEV WINDOW", showDev, false);
