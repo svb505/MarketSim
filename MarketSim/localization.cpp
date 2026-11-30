@@ -250,7 +250,7 @@ json baseLang = {
 };
 
 void recoveryLang(){
-    std::ofstream file("config.json");
+    std::ofstream file("lang.json");
 
     if (file.is_open()){
         LOG_INFO("Language config recovered");
