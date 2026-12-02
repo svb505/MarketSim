@@ -601,6 +601,7 @@ bool OBJModel::LoadOBJ(const std::string& filename, float scale) {
         };
     }
 
+    BuildLegRig();
     if (!SaveCache(filename, cachePath, mtlPath)) LOG_WARN(std::format("Cannot write cache: {}", cachePath));
 
     LOG_INFO(std::format("Model loaded: {} | Vertices: {}", filename, vertices.size()));

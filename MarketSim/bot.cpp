@@ -12,10 +12,20 @@
 #include "avgRating.h"
 #include "LoadingWin.h"
 
+#include <format>
+
 void Bot::init(GLFWwindow* win) {
-    LoadingScreen::Show(win, "Loading human...");
-    model.LoadOBJ("res/models/human/man.obj", 1.0f);
-    model.CreateVBO();
+    LoadingScreen::Show(win, "Loading humans...");
+
+    for (int i = 0; i < humansCount; i++){
+        OBJModel model;
+        
+        model.LoadOBJ(std::format("res/models/human{}/man.obj",i+1), 1.0f);
+        model.CreateVBO();
+
+        models.push_back(std::move(model));
+    }
+    
 }
 float Bot::calculateRating(const std::vector<PurchasedItem>& items) {
     if (items.empty()) return 5.0f;
