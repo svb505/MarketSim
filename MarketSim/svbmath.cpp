@@ -41,6 +41,9 @@ namespace svbmath {
 	float randFloat(float min, float max) {
 		return min + (max - min) * (float(rand()) / float(RAND_MAX));
 	}
+	int randInt(int min, int max) {
+		return min + rand() % (max - min + 1);
+	}
 	Vec3 Cross(const Vec3& a, const Vec3& b) {
 		return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
 	}

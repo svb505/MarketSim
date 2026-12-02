@@ -141,6 +141,8 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
     params.cameraPitch -= (float)yoffset;
 }
 int main() {
+    srand(time(NULL));
+
     currLang = getStringFromJson("CURR_LANG", "config.json");
 
     getLangJson();

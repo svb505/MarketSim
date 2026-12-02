@@ -6,6 +6,7 @@
 #include "sound.h"
 #include "model.h"
 #include <vector>
+#include <memory>
 
 enum class BotState {
     GoingToShelf,
@@ -30,9 +31,11 @@ private:
 
     BotState state = BotState::GoingToShelf;
 
-    std::vector<OBJModel> models;
+    std::vector<std::unique_ptr<OBJModel>> models;
     
     const int humansCount = 5; 
+
+    int humanId = 0;
 
     float yaw = 0.0f;
     float speed = 3.5f;

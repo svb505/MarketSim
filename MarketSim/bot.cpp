@@ -11,21 +11,35 @@
 #include "sound.h"
 #include "avgRating.h"
 #include "LoadingWin.h"
+#include "svbmath.h"
 
 #include <format>
 
 void Bot::init(GLFWwindow* win) {
     LoadingScreen::Show(win, "Loading humans...");
 
-    for (int i = 0; i < humansCount; i++){
-        OBJModel model;
-        
-        model.LoadOBJ(std::format("res/models/human{}/man.obj",i+1), 1.0f);
-        model.CreateVBO();
+    models.reserve(humansCount);
+
+    for (int i = 0; i < humansCount; i++) {
+        auto model = std::make_unique<OBJModel>();
+
+        if (!model->LoadOBJ(std::format("res/models/human{}/man.obj", i + 1), 1.0f)) {
+            LOG_ERROR(std::format("Cannot load human{}", i + 1));
+            continue;
+        }
+
+        model->LoadTexture(std::format("res/models/human{}/man_texture.png", i + 1));
+        model->CreateVBO();
 
         models.push_back(std::move(model));
     }
-    
+
+    if (models.empty()) {
+        LOG_ERROR("No human models loaded");
+        return;
+    }
+
+    humanId = svbmath::randInt(0, static_cast<int>(models.size()) - 1);
 }
 float Bot::calculateRating(const std::vector<PurchasedItem>& items) {
     if (items.empty()) return 5.0f;
@@ -427,6 +441,8 @@ void Bot::update(float dt,Camera& cam, FPVDrone& drone,Building& building,Sound&
         break;
     }
     case BotState::Leaving:{
+        humanId = svbmath::randInt(0, static_cast<int>(models.size()) - 1);
+
         active = false;
 
         LOG_INFO("BOT LEFT");
@@ -439,5 +455,5 @@ void Bot::update(float dt,Camera& cam, FPVDrone& drone,Building& building,Sound&
 void Bot::draw(){
     if (!active || !isOpen) return;
 
-    model.DrawWalking(position, yaw, 0.0f, walkPhase, walkBlend);
+    models[humanId]->DrawWalking(position, yaw, 0.0f, walkPhase, walkBlend);
 }

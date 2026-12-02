@@ -33,6 +33,7 @@ namespace svbmath {
 	Vec3 SteerTowards(const Vec3& currentDir, const Vec3& targetDir, float maxAngle);
 
 	float randFloat(float min, float max);
+	int randInt(int min, int max);
 	float NormalizeAngle(float angle);
 	float GetYaw(const Vec3& dir);
 	float Dot(const Vec3& a, const Vec3& b);
