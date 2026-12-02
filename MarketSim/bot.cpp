@@ -27,7 +27,6 @@ float Bot::calculateRating(const std::vector<PurchasedItem>& items) {
 
         float markup =  (item.sellPrice - item.basePrice) / item.basePrice;
 
-        // Учитываем только наценку
         totalMarkup += std::max(0.0f, markup);
     }
 
@@ -40,11 +39,9 @@ float Bot::calculateRating(const std::vector<PurchasedItem>& items) {
     return std::clamp(rating, 0.0f, 5.0f);
 }
 static bool CircleIntersectsAABB(const svbmath::Vec3& pos,float radius,float minX,float maxX,float minZ,float maxZ){
-    float closestX =
-        std::max(minX, std::min(pos.x, maxX));
+    float closestX = std::max(minX, std::min(pos.x, maxX));
 
-    float closestZ =
-        std::max(minZ, std::min(pos.z, maxZ));
+    float closestZ = std::max(minZ, std::min(pos.z, maxZ));
 
     float dx = pos.x - closestX;
     float dz = pos.z - closestZ;
@@ -63,40 +60,21 @@ static svbmath::Vec3 GetApproachPoint(const svbmath::Vec3& target, Building& bui
     const auto& shelves = building.getShelves();
 
     for (const auto& shelf : shelves){
-        // Проверяем, находится ли дрон внутри AABB этой полки
-
         if (target.x >= shelf.min.x && target.x <= shelf.max.x && target.z >= shelf.min.z &&target.z <= shelf.max.z){
-            float leftDistance =
-                std::abs(target.x - shelf.min.x);
+            float leftDistance =  std::abs(target.x - shelf.min.x);
+            float rightDistance = std::abs(shelf.max.x - target.x);
 
-            float rightDistance =
-                std::abs(shelf.max.x - target.x);
+            float frontDistance =  std::abs(target.z - shelf.min.z);
+            float backDistance =  std::abs(shelf.max.z - target.z);
 
-            float frontDistance =
-                std::abs(target.z - shelf.min.z);
-
-            float backDistance =
-                std::abs(shelf.max.z - target.z);
-
-            float minDistance = std::min({
-                leftDistance,
-                rightDistance,
-                frontDistance,
-                backDistance
-            });
+            float minDistance = std::min({leftDistance, rightDistance,
+                frontDistance,backDistance});
 
             svbmath::Vec3 result = target;
 
-            // Слева
             if (minDistance == leftDistance) result.x =shelf.min.x - margin;
-
-            // Справа
             else if (minDistance == rightDistance) result.x = shelf.max.x + margin;
-
-            // Спереди
             else if (minDistance == frontDistance) result.z = shelf.min.z - margin;
-
-            // Сзади
             else result.z = shelf.max.z + margin;
 
             return result;
@@ -106,23 +84,13 @@ static svbmath::Vec3 GetApproachPoint(const svbmath::Vec3& target, Building& bui
     return target;
 }
 bool Bot::checkCollision( const svbmath::Vec3& newPos, Building& building){
-    const float botRadius = 0.35f;
-
-
-    // ========================================================
-    // КАССА
-    // ========================================================
+     const float botRadius = 0.35f;
 
     const auto& cash = building.getCashRegister();
 
     if (CircleIntersectsAABB( newPos,botRadius,cash.min.x,cash.max.x,cash.min.z,cash.max.z)){
         return true;
     }
-
-
-    // ========================================================
-    // ПОЛКИ
-    // ========================================================
 
     const auto& shelves = building.getShelves();
 
@@ -202,12 +170,9 @@ void Bot::spawn(FPVDrone& drone,Building& building){
 void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
     svbmath::Vec3 direction = {target.x - position.x,0.0f,target.z - position.z};
 
-
     float distance = std::sqrt(  direction.x * direction.x + direction.z * direction.z);
 
-
     if (distance < 0.01f) return;
-
 
     direction.x /= distance;
     direction.z /= distance;
@@ -216,25 +181,16 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
 
     float moveDistance = speed * dt;
 
-
-    // Максимальный размер одного шага.
-    // Это предотвращает прохождение через тонкую коллизию.
-
     const float maxStep = 0.04f;
 
     int steps = static_cast<int>(std::ceil(moveDistance / maxStep ) );
 
-    if (steps < 1)steps = 1;
+    if (steps < 1) steps = 1;
 
     float stepDistance =moveDistance / steps;
 
     for (int i = 0; i < steps; ++i){
         bool moved = false;
-
-
-        // ====================================================
-        // 1. ПРЯМО
-        // ====================================================
 
         svbmath::Vec3 newPos = position;
 
@@ -252,8 +208,6 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
 
         if (moved) continue;
 
-        // 2. ТОЛЬКО X
-
         newPos = position;
 
         newPos.x += direction.x * stepDistance;
@@ -268,9 +222,6 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
 
         if (moved) continue;
 
-
-        // 3. ТОЛЬКО Z
-
         newPos = position;
 
         newPos.z += direction.z * stepDistance;
@@ -284,8 +235,6 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
 
 
         if (moved) continue;
-
-        // 4. ВЛЕВО ОТ НАПРАВЛЕНИЯ
 
         newPos = position;
 
@@ -302,8 +251,6 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
 
 
         if (moved)  continue;
-
-        // 5. ВПРАВО ОТ НАПРАВЛЕНИЯ
 
         newPos = position;
 
@@ -338,18 +285,15 @@ bool Bot::takeDrone( FPVDrone& drone){
         auto& shelfPositions = drone.getShelfPositions();
 
         for (auto& shelf : shelfPositions){
-            if (InRadiusXZ(shelf.pos,targetShelf,0.2f)){shelf.busy = false;
-
+            if (InRadiusXZ(shelf.pos,targetShelf,0.2f)){
+                shelf.busy = false;
                 break;
             }
         }
 
-
         carryingDrone = true;
 
-
         LOG_INFO(std::format("BOT TOOK: {}", droneModel));
-
 
         return true;
     }
@@ -372,7 +316,6 @@ void Bot::update(float dt,Camera& cam, FPVDrone& drone,Building& building,Sound&
     case BotState::GoingToShelf:{
         moveTo( shelfApproachTarget,dt, building);
 
-
         if (InRadiusXZ( position, shelfApproachTarget, 0.45f)){
             if (takeDrone(drone)){
                 state = BotState::GoingToCash;
@@ -386,10 +329,8 @@ void Bot::update(float dt,Camera& cam, FPVDrone& drone,Building& building,Sound&
     case BotState::GoingToCash:{
         moveTo(cashTarget,dt, building);
 
-
         if (InRadiusXZ( position,cashTarget, 0.5f)){
             float price = 0.0f;
-
 
             if (droneModel == getStringFromJson("DRONE_Achetee")) price = priceForT1;
             else if (droneModel == getStringFromJson("DRONE_Assemblee")) price = priceForT2;

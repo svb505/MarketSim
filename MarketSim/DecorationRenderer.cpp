@@ -62,21 +62,15 @@ void DecorationRenderer::UpdateStreetLights(const Decorations& decorations) {
 
         if (pointLights.size() >= MAX_POINT_LIGHTS) break;
 
-        if (trafficLight.red.intensity > 0.0f) {
-            pointLights.push_back(trafficLight.red);
-        }
+        if (trafficLight.red.intensity > 0.0f) pointLights.push_back(trafficLight.red);
 
         if (pointLights.size() >= MAX_POINT_LIGHTS) break;
 
-        if (trafficLight.yellow.intensity > 0.0f) {
-            pointLights.push_back(trafficLight.yellow);
-        }
+        if (trafficLight.yellow.intensity > 0.0f)  pointLights.push_back(trafficLight.yellow);
 
         if (pointLights.size() >= MAX_POINT_LIGHTS) break;
 
-        if (trafficLight.green.intensity > 0.0f) {
-            pointLights.push_back(trafficLight.green);
-        }
+        if (trafficLight.green.intensity > 0.0f) pointLights.push_back(trafficLight.green);
     }
 }
 

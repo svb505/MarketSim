@@ -369,7 +369,7 @@ int main() {
 
         if (build.isInsideBuilding(cam.getCamPos())) setLighting(indoorLight);
         else {
-            if (heure > 4 && heure < 20) setLighting(outdoorDayLight);
+            if (hour > 4 && hour < 20) setLighting(outdoorDayLight);
             else setLighting(outdoorNightLight);
         }
 

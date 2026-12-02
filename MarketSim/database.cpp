@@ -14,13 +14,8 @@ sqlite3* db = nullptr;
 int callbackPlayer(void* data, int argc, char** argv, char** colName) {
     auto* ctx = static_cast<PlayerContext*>(data);
 
-    if (ctx == nullptr) {
-        LOG_ERROR("callbackPlayer: PlayerContext is nullptr");
-        return 1;
-    }
     if (argc < 3) {
-        LOG_ERROR(std::format("callbackPlayer: expected at least 3 columns, got {}",
-            argc));
+        LOG_ERROR(std::format("callbackPlayer: expected at least 3 columns, got {}",argc));
         return 1;
     }
 
@@ -45,22 +40,10 @@ int callbackPlayer(void* data, int argc, char** argv, char** colName) {
 }
 
 bool dbIsExists(const std::string name) {
-    try {
-        bool exists = std::filesystem::exists(name);
-
-        std::cout << "[DB] File: " << name << ", exists=" << exists << '\n';
-
-        return exists;
-    }
-    catch (const std::exception& e) {
-        LOG_ERROR(std::format("dbIsExists: {}",e.what() ));
-        return false;
-    }
+    return std::filesystem::exists(name);
 }
 
 void createDb(const std::string name) {
-    std::cout << "[DB] createDb started: " << name << '\n';
-
     sqlite3* localDb = nullptr;
 
     int rc = sqlite3_open(name.c_str(), &localDb);
@@ -101,8 +84,6 @@ void createDb(const std::string name) {
     sqlite3_free(err);
     err = nullptr;
 
-    std::cout << "[DB] Table created or already exists\n";
-
     rc = sqlite3_exec(localDb, insertQuery, nullptr, nullptr, &err);
 
     if (rc != SQLITE_OK) {
@@ -114,17 +95,10 @@ void createDb(const std::string name) {
     }
 
     sqlite3_free(err);
-
-    std::cout << "[DB] Initial player inserted or already exists\n";
-
     sqlite3_close(localDb);
-
-    std::cout << "[DB] createDb finished\n";
 }
 
 void saveLevelAndPurchasesToDb(int level, int purchases) {
-    std::cout << "Lvl: " << level << " | Purchases: " << purchases << std::endl;
-
     sqlite3* localDb = nullptr;
 
     int rc = sqlite3_open("playerInfo.db", &localDb);
@@ -141,27 +115,14 @@ void saveLevelAndPurchasesToDb(int level, int purchases) {
 
     sql = sqlite3_mprintf("UPDATE player SET ""level = %d, purchases = purchases + %d ""WHERE id = 0;", level, purchases);
 
-    if (sql == nullptr) {
-        LOG_ERROR("saveLevelAndPurchasesToDb: sqlite3_mprintf failed");
-        sqlite3_close(localDb);
-        return;
-    }
-
-    std::cout << "[DB] SQL: " << sql << '\n';
-
     char* err = nullptr;
 
     rc = sqlite3_exec(localDb, sql, nullptr, nullptr, &err);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveLevelAndPurchasesToDb: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
-    }
+    if (rc != SQLITE_OK)  LOG_ERROR(std::format("saveLevelAndPurchasesToDb: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
     else {
-        std::cout << "[DB] UPDATE successful. Rows changed: " << sqlite3_changes(localDb) << '\n';
-
         if (sqlite3_changes(localDb) == 0) {
-            LOG_ERROR("saveLevelAndPurchasesToDb: no player row updated (id=0)"
-            );
+            LOG_ERROR("saveLevelAndPurchasesToDb: no player row updated (id=0)");
         }
     }
 
@@ -170,14 +131,10 @@ void saveLevelAndPurchasesToDb(int level, int purchases) {
 
     rc = sqlite3_close(localDb);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveLevelAndPurchasesToDb: close failed: {}", sqlite3_errstr(rc)));
-    }
+    if (rc != SQLITE_OK) LOG_ERROR(std::format("saveLevelAndPurchasesToDb: close failed: {}", sqlite3_errstr(rc)));
 }
 
 void saveDataForPlayer(float balance, float rating, std::string scoreOperation) {
-    std::cout << "[DB] saveDataForPlayer: balance=" << balance << ", rating=" << rating << ", operation=" << scoreOperation << '\n';
-
     sqlite3* localDb = nullptr;
 
     int rc = sqlite3_open("playerInfo.db", &localDb);
@@ -199,24 +156,12 @@ void saveDataForPlayer(float balance, float rating, std::string scoreOperation) 
         sql = sqlite3_mprintf("UPDATE player SET ""balance = balance - %f, rating = %f ""WHERE id = 0;",balance, rating);
     }
 
-    if (sql == nullptr) {
-        LOG_ERROR("saveDataForPlayer: sqlite3_mprintf failed");
-        sqlite3_close(localDb);
-        return;
-    }
-
-    std::cout << "[DB] SQL: " << sql << '\n';
-
     char* err = nullptr;
 
     rc = sqlite3_exec(localDb, sql, nullptr, nullptr, &err);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveDataForPlayer: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
-    }
+    if (rc != SQLITE_OK) LOG_ERROR(std::format("saveDataForPlayer: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
     else {
-        std::cout << "[DB] UPDATE successful. Rows changed: " << sqlite3_changes(localDb) << '\n';
-
         if (sqlite3_changes(localDb) == 0) {
             LOG_ERROR( "saveDataForPlayer: no player row updated (id=0)"
             );
@@ -228,9 +173,7 @@ void saveDataForPlayer(float balance, float rating, std::string scoreOperation) 
 
     rc = sqlite3_close(localDb);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveDataForPlayer: close failed: {}",sqlite3_errstr(rc)));
-    }
+    if (rc != SQLITE_OK)  LOG_ERROR(std::format("saveDataForPlayer: close failed: {}",sqlite3_errstr(rc)));
 }
 void saveDayToDb(int day) {
     sqlite3* localDb = nullptr;
@@ -249,28 +192,14 @@ void saveDayToDb(int day) {
 
     sql = sqlite3_mprintf("UPDATE player SET day = %d WHERE id = 0;", day);
 
-
-    if (sql == nullptr) {
-        LOG_ERROR("saveDataForPlayer: sqlite3_mprintf failed");
-        sqlite3_close(localDb);
-        return;
-    }
-
-    std::cout << "[DB] SQL: " << sql << '\n';
-
     char* err = nullptr;
 
     rc = sqlite3_exec(localDb, sql, nullptr, nullptr, &err);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveDataForPlayer: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
-    }
+    if (rc != SQLITE_OK) LOG_ERROR(std::format("saveDataForPlayer: UPDATE failed: {}", err ? err : sqlite3_errmsg(localDb)));
     else {
-        std::cout << "[DB] UPDATE successful. Rows changed: " << sqlite3_changes(localDb) << '\n';
-
         if (sqlite3_changes(localDb) == 0) {
-            LOG_ERROR("saveDataForPlayer: no player row updated (id=0)"
-            );
+            LOG_ERROR("saveDataForPlayer: no player row updated (id=0)");
         }
     }
 
@@ -279,15 +208,11 @@ void saveDayToDb(int day) {
 
     rc = sqlite3_close(localDb);
 
-    if (rc != SQLITE_OK) {
-        LOG_ERROR(std::format("saveDataForPlayer: close failed: {}", sqlite3_errstr(rc)));
-    }
+    if (rc != SQLITE_OK) LOG_ERROR(std::format("saveDataForPlayer: close failed: {}", sqlite3_errstr(rc)));
 }
 
 PlayerContext getDataForPlayer() {
     PlayerContext ctx{};
-
-    std::cout << "[DB] getDataForPlayer started\n";
 
     sqlite3* localDb = nullptr;
 

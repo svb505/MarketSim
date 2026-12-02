@@ -230,12 +230,12 @@ void FPVDrone::reInitListes() {
 void FPVDrone::consumeComponents() {
     struct Need { std::vector<int> idx; int count; };
     const std::vector<Need> needs = {
-        {{0, 16}, 1},      // frame
+        {{0, 16}, 1},            // frame
         {{1,19,20}, 1},          // camera
-        {{2, 8, 9}, 1},    // battery
+        {{2, 8, 9}, 1},          // battery
         {{3,17,18}, 4},          // motors
-        {{4, 10, 11}, 4},  // propellers
-        {{12, 13}, 1}      // fc
+        {{4, 10, 11}, 4},        // propellers
+        {{12, 13}, 1}            // fc
     };
 
     auto matches = [&](const std::string& n, const std::vector<int>& idx) {
@@ -248,14 +248,11 @@ void FPVDrone::consumeComponents() {
         for (auto it = placedObjects.begin(); it != placedObjects.end() && left > 0; ) {
             if (matches(it->name, need.idx)) {
                 for (auto& s : positionsOnShelves)
-                    if (svbmath::InRadius(s.pos, it->pos, 0.01f))
-                        s.busy = false;   // освободить слот
+                    if (svbmath::InRadius(s.pos, it->pos, 0.01f)) s.busy = false;  
                 it = placedObjects.erase(it);
                 --left;
             }
-            else {
-                ++it;
-            }
+            else  ++it;
         }
     }
 }
@@ -495,9 +492,7 @@ void FPVDrone::drawEquipModel(std::string model,Camera& cam,bool placed,OBJModel
                     getStringFromJson("DRONE_Assemblee").c_str());
                 fpv.Draw(localPos, 0.0f, 0.0f);
             }
-            else {
-                allCompModels[model]->Draw(localPos, 0.0f, 0.0f);
-            }
+            else  allCompModels[model]->Draw(localPos, 0.0f, 0.0f);
 
 
             glPopMatrix();
@@ -525,9 +520,7 @@ void FPVDrone::drawEquipModel(std::string model,Camera& cam,bool placed,OBJModel
             getStringFromJson("DRONE_Assemblee").c_str());
         fpv.Draw(localPos, 0.0f, 0.0f);
     }
-    else {
-        allCompModels[model]->Draw(localPos, 0.0f, 0.0f);
-    }
+    else allCompModels[model]->Draw(localPos, 0.0f, 0.0f);
 
     glPopMatrix();
 }

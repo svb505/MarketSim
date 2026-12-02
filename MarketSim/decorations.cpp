@@ -114,8 +114,6 @@ void Decorations::initPositions(const std::string& jsonPath, DecorationRenderer&
 
             const auto& pos = object.at("position");
 
-            
-
             if (!pos.is_array() || pos.size() != 3) {
                 LOG_ERROR(std::format("Invalid position for decoration ID: {}", id));
                 continue;
@@ -255,9 +253,7 @@ static Bounds transformBounds(
     return worldBounds;
 }
 
-// Какие части модели твёрдые. Всё, что здесь вернёт false, не блокирует игрока.
-// rue_sol - пол улицы; magasin_* - интерьер магазина, чтобы можно было зайти внутрь
-// (magasin_etages_toit начинается выше роста игрока, поэтому оставлен твёрдым).
+
 static bool isSolidPart(const std::string& name) {
     if (name == "rue_sol") return false;
 
@@ -283,15 +279,12 @@ bool Decorations::checkCollision(Camera& cam) {
 
         if (!model) return false;
 
-        // Модель без объектов ("o") - как раньше, одна общая коробка.
         if (model->parts.empty()) {
-            if (checkAABBCollision(getWorldBounds(*model, decoration), cam.getCamPos()))
-                return true;
+            if (checkAABBCollision(getWorldBounds(*model, decoration), cam.getCamPos()))  return true;
 
             continue;
         }
 
-        // Иначе проверяем каждое здание отдельно - проходы между ними свободны.
         for (const ObjPart& part : model->parts) {
             if (!isSolidPart(part.name)) continue;
 

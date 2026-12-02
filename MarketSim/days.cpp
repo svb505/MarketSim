@@ -2,19 +2,19 @@
 #include "variables.h"
 
 int day = 0;
-int heure = 0;
+int hour = 0;
 float seconds = 0;
 
 void countDays(float dt) {
 	seconds += (dt * 4);
 
 	if (seconds >= 60.0f) {
-		heure++;
+		hour++;
 		seconds = 0.0f;
 	}
-	if (heure > 23) {
+	if (hour > 23) {
 		day++;
-		heure = 0;
+		hour = 0;
 		sallesForDay = 0;
 	}
 }

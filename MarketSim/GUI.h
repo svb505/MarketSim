@@ -238,7 +238,7 @@ public:
 			ImGui::Spacing();
 			
 
-			ImGui::Text(std::format("{}: {} - {}:{:.0f}", dayString, day, heure, seconds).c_str());
+			ImGui::Text(std::format("{}: {} - {}:{:.0f}", dayString, day, hour, seconds).c_str());
 			ImGui::Dummy({ 0.0f, 10.0f });
 
 			ImGui::Text(std::format("{}: {}", sallesForDayString, sallesForDay).c_str());

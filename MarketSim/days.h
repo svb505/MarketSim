@@ -1,7 +1,7 @@
 #pragma once
 
 extern int day;
-extern int heure;
+extern int hour;
 extern float seconds;
 
 void countDays(float dt);

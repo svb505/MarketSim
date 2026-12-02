@@ -70,67 +70,30 @@ void Building::DrawWallOpeningThickness( svbmath::Vec3 wallStart,svbmath::Vec3 w
         ? wallEnd.x - wallStart.x
         : wallEnd.z - wallStart.z;
 
-    auto getPoint = [&](float offset, float y, float depth)
-        -> svbmath::Vec3
-        {
-            if (horizontal)
-                return { wallStart.x + offset, y, wallStart.z + depth };
+    auto getPoint = [&](float offset, float y, float depth) -> svbmath::Vec3 {
+            if (horizontal) return { wallStart.x + offset, y, wallStart.z + depth };
 
             return { wallStart.x + depth, y, wallStart.z + offset };
         };
 
-    // Нижняя грань всей стены
-    DrawQuad(
-        getPoint(0, 0, 0),
-        getPoint(length, 0, 0),
-        getPoint(length, 0, thickness),
-        getPoint(0, 0, thickness),
-        texture
-    );
+    DrawQuad( getPoint(0, 0, 0), getPoint(length, 0, 0), getPoint(length, 0, thickness),
+        getPoint(0, 0, thickness),texture);
 
-    // Верхняя грань всей стены
-    DrawQuad(
-        getPoint(0, height, 0),
-        getPoint(length, height, 0),
-        getPoint(length, height, thickness),
-        getPoint(0, height, thickness),
-        texture
-    );
+    DrawQuad( getPoint(0, height, 0),getPoint(length, height, 0), getPoint(length, height, thickness),
+        getPoint(0, height, thickness),texture);
 
-    // Торец начала стены
-    DrawQuad(
-        getPoint(0, 0, 0),
-        getPoint(0, 0, thickness),
-        getPoint(0, height, thickness),
-        getPoint(0, height, 0),
-        texture
-    );
+    DrawQuad(getPoint(0, 0, 0), getPoint(0, 0, thickness),  getPoint(0, height, thickness),
+        getPoint(0, height, 0), texture);
 
-    // Торец конца стены
-    DrawQuad(
-        getPoint(length, 0, thickness),
-        getPoint(length, 0, 0),
-        getPoint(length, height, 0),
-        getPoint(length, height, thickness),
-        texture
-    );
+    DrawQuad( getPoint(length, 0, thickness),getPoint(length, 0, 0), getPoint(length, height, 0),
+        getPoint(length, height, thickness), texture);
 
-    // Торцы прохода — только на его боковых границах
-    DrawQuad(
-        getPoint(openingStart, 0, 0),
-        getPoint(openingStart, 0, thickness),
-        getPoint(openingStart, 2.2f, thickness),
+    DrawQuad(getPoint(openingStart, 0, 0),getPoint(openingStart, 0, thickness),getPoint(openingStart, 2.2f, thickness),
         getPoint(openingStart, 2.2f, 0),
-        texture
-    );
+        texture);
 
-    DrawQuad(
-        getPoint(openingEnd, 0, thickness),
-        getPoint(openingEnd, 0, 0),
-        getPoint(openingEnd, 2.2f, 0),
-        getPoint(openingEnd, 2.2f, thickness),
-        texture
-    );
+    DrawQuad( getPoint(openingEnd, 0, thickness), getPoint(openingEnd, 0, 0),getPoint(openingEnd, 2.2f, 0),
+        getPoint(openingEnd, 2.2f, thickness),texture);
 }
 std::vector<Shelf>& Building::getShelves() {
     return shelves;
@@ -200,15 +163,8 @@ void Building::DrawWallWithOpening(svbmath::Vec3 wallStart, svbmath::Vec3 wallEn
         }
     }
 
-
-    // --------------------------------------------------------
-    // Часть стены ПОСЛЕ отверстия
-    // --------------------------------------------------------
-
-    if (openingEnd < length)
-    {
-        if (horizontal)
-        {
+    if (openingEnd < length){
+        if (horizontal){
             DrawQuad(
                 { wallStart.x + openingEnd, 0, wallStart.z },
                 { wallEnd.x, 0, wallEnd.z },
@@ -229,60 +185,21 @@ void Building::DrawWallWithOpening(svbmath::Vec3 wallStart, svbmath::Vec3 wallEn
         }
     }
 
-
-    // --------------------------------------------------------
-    // Верхняя часть над дверью
-    // --------------------------------------------------------
-
-    if (horizontal)
-    {
+    if (horizontal){
         DrawQuad(
-            {
-                wallStart.x + openingStart,
-                2.2f,
-                wallStart.z
-            },
-            {
-                wallStart.x + openingEnd,
-                2.2f,
-                wallStart.z
-            },
-            {
-                wallStart.x + openingEnd,
-                height,
-                wallStart.z
-            },
-            {
-                wallStart.x + openingStart,
-                height,
-                wallStart.z
-            },
+            {wallStart.x + openingStart,2.2f,wallStart.z},
+            { wallStart.x + openingEnd, 2.2f,wallStart.z},
+            {wallStart.x + openingEnd, height,wallStart.z},
+            {wallStart.x + openingStart, height,wallStart.z},
             texture
         );
     }
-    else
-    {
+    else{
         DrawQuad(
-            {
-                wallStart.x,
-                2.2f,
-                wallStart.z + openingStart
-            },
-            {
-                wallStart.x,
-                2.2f,
-                wallStart.z + openingEnd
-            },
-            {
-                wallStart.x,
-                height,
-                wallStart.z + openingEnd
-            },
-            {
-                wallStart.x,
-                height,
-                wallStart.z + openingStart
-            },
+            {wallStart.x, 2.2f, wallStart.z + openingStart },
+            { wallStart.x,  2.2f, wallStart.z + openingEnd},
+            { wallStart.x,  height, wallStart.z + openingEnd },
+            {wallStart.x, height,wallStart.z + openingStart},
             texture
         );
     }
@@ -312,58 +229,29 @@ void Building::DrawBox(svbmath::Vec3 center, float width, float height, float de
 
 
     // Front
-    DrawQuad(
-        { x1, y1, z1 },
-        { x2, y1, z1 },
-        { x2, y2, z1 },
-        { x1, y2, z1 },
-        texture
-    );
+    DrawQuad({ x1, y1, z1 },{ x2, y1, z1 },
+        { x2, y2, z1 },{ x1, y2, z1 }, texture);
 
     // Back
-    DrawQuad(
-        { x2, y1, z2 },
-        { x1, y1, z2 },
-        { x1, y2, z2 },
-        { x2, y2, z2 },
-        texture
-    );
+    DrawQuad( { x2, y1, z2 }, { x1, y1, z2 },
+        { x1, y2, z2 },{ x2, y2, z2 }, texture );
 
     // Left
-    DrawQuad(
-        { x1, y1, z2 },
-        { x1, y1, z1 },
-        { x1, y2, z1 },
-        { x1, y2, z2 },
-        texture
-    );
+    DrawQuad( { x1, y1, z2 },  { x1, y1, z1 },
+        { x1, y2, z1 }, { x1, y2, z2 }, texture );
 
     // Right
-    DrawQuad(
-        { x2, y1, z1 },
-        { x2, y1, z2 },
-        { x2, y2, z2 },
-        { x2, y2, z1 },
-        texture
+    DrawQuad({ x2, y1, z1 }, { x2, y1, z2 },
+        { x2, y2, z2 },{ x2, y2, z1 },texture
     );
 
     // Top
-    DrawQuad(
-        { x1, y2, z1 },
-        { x2, y2, z1 },
-        { x2, y2, z2 },
-        { x1, y2, z2 },
-        texture
-    );
+    DrawQuad( { x1, y2, z1 }, { x2, y2, z1 },
+        { x2, y2, z2 }, { x1, y2, z2 },  texture);
 
     // Bottom
-    DrawQuad(
-        { x1, y1, z2 },
-        { x2, y1, z2 },
-        { x2, y1, z1 },
-        { x1, y1, z1 },
-        texture
-    );
+    DrawQuad({ x1, y1, z2 }, { x2, y1, z2 },
+        { x2, y1, z1 },{ x1, y1, z1 }, texture);
 }
 void Building::DrawShelf(const Shelf& shelf) {
     DrawBox(shelf.position, shelf.width, shelf.height, shelf.depth, shelf.texture);
@@ -536,14 +424,13 @@ void Building::DrawBuilding() {
 bool Building::checkCollision(Camera& cam) {
     svbmath::Vec3 pos = cam.getCamPos();
 
-    // Склад
     float wx1 = build.warehouseCenter.x - build.warehouseWidth / 2.0f;
     float wx2 = build.warehouseCenter.x + build.warehouseWidth / 2.0f;
 
     float wz1 = build.warehouseCenter.z - build.warehouseLength / 2.0f;
     float wz2 = build.warehouseCenter.z + build.warehouseLength / 2.0f;
 
-    // Магазин
+    // Store
     float sx1 = -6.0f;
     float sx2 = 6.0f;
 
@@ -552,14 +439,14 @@ bool Building::checkCollision(Camera& cam) {
 
     float h = 4.0f;
 
-    // Задняя стена магазина
+    // Back wall
     if (checkAABBCollision({{ sx1, 0.0f, sz2 - 0.2f },{ -1.0f, h, sz2 + 0.2f }}, pos)) return true;
     if (checkAABBCollision({{ 1.0f, 0.0f, sz2 - 0.2f },{ sx2, h, sz2 + 0.2f }}, pos)) return true;
-    // Левая стена магазина
+    // Left wall
     if (checkAABBCollision({{ sx1 - 0.2f, 0.0f, sz1 },{ sx1 + 0.2f, h, sz2 }}, pos)) return true;
-    // Правая стена магазина, до двери
+    //Right wall before door
     if (checkAABBCollision({{ sx2 - 0.2f, 0.0f, sz1 },{ sx2 + 0.2f, h, -4.0f }}, pos)) return true;
-    // Правая стена магазина, после двери
+    // Right wall after door
     if (checkAABBCollision({{ sx2 - 0.2f, 0.0f, -2.0f },{ sx2 + 0.2f, h, sz2 }}, pos)) return true;
     if (checkAABBCollision({{ sx1, 0.0f, sz1 - 0.2f },{ sx2, h,sz1 + 0.2f } }, pos)) return true;
 

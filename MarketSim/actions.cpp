@@ -4,8 +4,7 @@
 #include <iostream>
 #include "building.h"
 
-bool getCashRegisterLookPoint(const svbmath::Vec3& cameraPos,const svbmath::Vec3& cameraForward,
-    const CashRegister& cash,svbmath::Vec3& hitPoint){
+bool getCashRegisterLookPoint(const svbmath::Vec3& cameraPos,const svbmath::Vec3& cameraForward,const CashRegister& cash,svbmath::Vec3& hitPoint){
     const float topY = cash.position.y + cash.height / 2.0f;
 
     if (std::fabs(cameraForward.y) < 0.0001f)
@@ -13,8 +12,7 @@ bool getCashRegisterLookPoint(const svbmath::Vec3& cameraPos,const svbmath::Vec3
 
     const float t = (topY - cameraPos.y) / cameraForward.y;
 
-    if (t <= 0.0f)
-        return false;
+    if (t <= 0.0f) return false;
 
     const svbmath::Vec3 p = cameraPos + cameraForward * t;
 
@@ -23,9 +21,7 @@ bool getCashRegisterLookPoint(const svbmath::Vec3& cameraPos,const svbmath::Vec3
     const float minZ = cash.position.z - cash.depth / 2.0f;
     const float maxZ = cash.position.z + cash.depth / 2.0f;
 
-    if (p.x < minX || p.x > maxX ||
-        p.z < minZ || p.z > maxZ)
-        return false;
+    if (p.x < minX || p.x > maxX || p.z < minZ || p.z > maxZ) return false;
 
     hitPoint = p;
     return true;
