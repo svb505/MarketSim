@@ -21,6 +21,63 @@ namespace {
         return v / length;
     }
 }
+
+void DecorationRenderer::UploadPointLights(const svbmath::Vec3& cameraPosition) {
+    activePointLights.clear();
+
+    constexpr float EXTRA_DISTANCE = 30.0f;
+
+    for (const PointLight& light : pointLights) {
+
+        float dx = light.position.x - cameraPosition.x;
+        float dy = light.position.y - cameraPosition.y;
+        float dz = light.position.z - cameraPosition.z;
+
+        float maxDistance = light.radius + EXTRA_DISTANCE;
+
+        if (dx * dx + dy * dy + dz * dz >
+            maxDistance * maxDistance) {
+            continue;
+        }
+
+        if (activePointLights.size() >= MAX_POINT_LIGHTS)
+            break;
+
+        activePointLights.push_back(light);
+    }
+
+    if (sceneUniforms.pointLightCount != -1) {
+        glUniform1i(sceneUniforms.pointLightCount,static_cast<GLint>(activePointLights.size()));
+    }
+
+    for (size_t i = 0; i < activePointLights.size(); ++i) {
+
+        const PointLight& light = activePointLights[i];
+
+        if (sceneUniforms.lightPositions[i] != -1) {
+
+            glUniform4f(
+                sceneUniforms.lightPositions[i],
+                light.position.x,
+                light.position.y,
+                light.position.z,
+                light.radius
+            );
+        }
+
+        if (sceneUniforms.lightColors[i] != -1) {
+
+            glUniform4f(
+                sceneUniforms.lightColors[i],
+                light.color.x,
+                light.color.y,
+                light.color.z,
+                light.intensity
+            );
+        }
+    }
+}
+
 void DecorationRenderer::initWindow(GLFWwindow* win) {
     window = win;
 }
