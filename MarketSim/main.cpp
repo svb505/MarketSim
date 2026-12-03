@@ -351,7 +351,7 @@ int main() {
         drone.drawAllPlacedObjects(base);
         drone.drawAvaibleShelfPos();
 
-        bool isNight = (heure >= 20 || heure < 6);
+        bool isNight = (hour >= 20 || hour < 6);
 
         decorationRenderer.SetNightMode(isNight);
 
@@ -359,7 +359,7 @@ int main() {
         roadRenderer.SetLights( decorationRenderer.GetPointLights(),{ 0.25f, 0.25f, 0.28f });
 
         decorationRenderer.UpdateTrafficLights(fpsVars.deltaTime);
-        UpdateDecorationLighting(decorationRenderer, heure);
+        UpdateDecorationLighting(decorationRenderer, hour);
         decorationRenderer.Render(decor, cam.getCamPos(), ECRAN_W, ECRAN_H);
 
         roadRenderer.RenderRoads(roadTexture);
