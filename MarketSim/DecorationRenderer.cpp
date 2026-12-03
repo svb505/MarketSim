@@ -27,6 +27,47 @@ void DecorationRenderer::initWindow(GLFWwindow* win) {
 void DecorationRenderer::SetNightMode(bool enabled){
     nightMode = enabled;
 }
+void DecorationRenderer::CacheUniformLocations() {
+
+    auto get = [&](const char* name) {
+        return glGetUniformLocation(sceneProgram, name);
+    };
+
+    sceneUniforms.view = get("view");
+    sceneUniforms.projection = get("projection");
+
+    sceneUniforms.lightSpaceMatrix = get("lightSpaceMatrix");
+
+    sceneUniforms.lightDirection = get("lightDirection");
+    sceneUniforms.lightColor = get("lightColor");
+    sceneUniforms.ambientColor = get("ambientColor");
+    sceneUniforms.viewPosition = get("viewPosition");
+
+    sceneUniforms.diffuseTexture = get("diffuseTexture");
+    sceneUniforms.shadowMap = get("shadowMap");
+
+    sceneUniforms.pointLightCount = get("pointLightCount");
+
+    sceneUniforms.isLamp = get("isLamp");
+    sceneUniforms.emissiveColor = get("emissiveColor");
+    sceneUniforms.emissiveStrength = get("emissiveStrength");
+
+    sceneUniforms.materialDiffuse = get("materialDiffuse");
+    sceneUniforms.materialSpecular = get("materialSpecular");
+    sceneUniforms.materialShininess = get("materialShininess");
+    sceneUniforms.materialAlpha = get("materialAlpha");
+
+    for (int i = 0; i < MAX_POINT_LIGHTS; ++i) {
+
+        std::string position = "pointLightPositionRadius[" + std::to_string(i) + "]";
+
+        std::string color =  "pointLightColorIntensity[" + std::to_string(i) + "]";
+
+        sceneUniforms.lightPositions[i] = get(position.c_str());
+
+        sceneUniforms.lightColors[i] = get(color.c_str());
+    }
+}
 void DecorationRenderer::UpdateStreetLights(const Decorations& decorations) {
     pointLights.clear();
 
@@ -339,6 +380,8 @@ bool DecorationRenderer::Initialize( const std::string& shaderDirectory, int res
 
     if (!sceneProgram || !shadowProgram)  return false;
 
+    CacheUniformLocations();
+
     if (!CreateShadowMap()) return false;
 
     if (!CreateWhiteTexture()) return false;
@@ -492,10 +535,11 @@ void DecorationRenderer::DrawShadow( const OBJModel& model, const DecorationInst
 
     glBindVertexArray(0);
 }
-void DecorationRenderer::DrawLit(const OBJModel& model,const DecorationInstance& decoration,const svbmath::Vec3& cameraPosition){
+
+void DecorationRenderer::DrawLit( const OBJModel& model,const DecorationInstance& decoration, const svbmath::Vec3& cameraPosition) {
     auto it = gpuModels.find(decoration.type);
 
-    if (it == gpuModels.end())  return;
+    if (it == gpuModels.end()) return;
 
     const GPUModel& gpu = it->second;
 
@@ -503,20 +547,13 @@ void DecorationRenderer::DrawLit(const OBJModel& model,const DecorationInstance&
 
     SetMat4(sceneProgram, "model", modelMatrix);
 
-    SetVec3(sceneProgram, "viewPosition", cameraPosition);
-
-
-    GLint lampLocation =  glGetUniformLocation(sceneProgram, "isLamp");
-
-    GLint emissiveColorLocation = glGetUniformLocation(sceneProgram, "emissiveColor");
-
-    GLint emissiveStrengthLocation = glGetUniformLocation(sceneProgram, "emissiveStrength");
-
     bool isEmissive = decoration.type == DecType::LAMP && nightMode;
 
-    glUniform1i(lampLocation, isEmissive ? 1 : 0);
-    glUniform3f(emissiveColorLocation, 1.0f, 0.75f, 0.4f);
-    glUniform1f(emissiveStrengthLocation,2.5f);
+    if (sceneUniforms.isLamp != -1) glUniform1i(sceneUniforms.isLamp, isEmissive ? 1 : 0);
+
+    if (sceneUniforms.emissiveColor != -1) glUniform3f(sceneUniforms.emissiveColor, 1.0f, 0.75f, 0.4f);
+
+    if (sceneUniforms.emissiveStrength != -1) glUniform1f(sceneUniforms.emissiveStrength, 2.5f);
 
     glBindVertexArray(gpu.vao);
 
@@ -526,50 +563,70 @@ void DecorationRenderer::DrawLit(const OBJModel& model,const DecorationInstance&
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, whiteTexture);
 
-        SetVec3(sceneProgram, "materialDiffuse", { 1.0f, 1.0f, 1.0f });
+        if (sceneUniforms.materialDiffuse != -1)
+            glUniform3f(sceneUniforms.materialDiffuse, 1.0f, 1.0f, 1.0f);
 
-        glUniform1f( glGetUniformLocation(sceneProgram, "materialSpecular"), 0.2f);
+        if (sceneUniforms.materialSpecular != -1)
+            glUniform1f(sceneUniforms.materialSpecular, 0.2f);
 
-        glUniform1f( glGetUniformLocation(sceneProgram, "materialShininess"), 32.0f );
-        glUniform1f( glGetUniformLocation(sceneProgram, "materialAlpha"), 1.0f);
+        if (sceneUniforms.materialShininess != -1)
+            glUniform1f(sceneUniforms.materialShininess, 32.0f);
 
-        glDrawArrays( GL_TRIANGLES,0,gpu.vertexCount);
+        if (sceneUniforms.materialAlpha != -1)
+            glUniform1f(sceneUniforms.materialAlpha, 1.0f);
+
+        glDrawArrays(GL_TRIANGLES, 0, gpu.vertexCount);
     }
     else {
+
         for (const MaterialGroup& group : groups) {
 
             const Material& material = group.material;
 
-            SetVec3(sceneProgram,"materialDiffuse", { material.Kd[0], material.Kd[1], material.Kd[2] } );
+            if (sceneUniforms.materialDiffuse != -1) {
 
-            GLint specularLocation = glGetUniformLocation(sceneProgram, "materialSpecular");
+                glUniform3f(
+                    sceneUniforms.materialDiffuse,
+                    material.Kd[0],
+                    material.Kd[1],
+                    material.Kd[2]
+                );
+            }
 
-            if (specularLocation != -1) glUniform1f(specularLocation, material.Ks[0]);
+            if (sceneUniforms.materialSpecular != -1) glUniform1f(sceneUniforms.materialSpecular, material.Ks[0]);
 
-            GLint shininessLocation = glGetUniformLocation(sceneProgram, "materialShininess");
+            if (sceneUniforms.materialShininess != -1) {
 
-            if (shininessLocation != -1)
-                glUniform1f( shininessLocation, material.Ns > 0.0f ? material.Ns : 32.0f);
+                glUniform1f(
+                    sceneUniforms.materialShininess,
+                    material.Ns > 0.0f ? material.Ns : 32.0f
+                );
+            }
 
-            GLint alphaLocation = glGetUniformLocation(sceneProgram, "materialAlpha");
-
-            if (alphaLocation != -1)  glUniform1f(alphaLocation, material.d);
+            if (sceneUniforms.materialAlpha != -1)
+                glUniform1f(sceneUniforms.materialAlpha, material.d);
 
             GLuint texture = material.textureID;
 
-            if (!texture) texture = model.GetTexture();
+            if (!texture)
+                texture = model.GetTexture();
 
             if (!texture) texture = whiteTexture;
 
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, texture);
 
-            glDrawArrays( GL_TRIANGLES,static_cast<GLint>(group.startVertex),static_cast<GLsizei>(group.vertexCount));
+            glDrawArrays(
+                GL_TRIANGLES,
+                static_cast<GLint>(group.startVertex),
+                static_cast<GLsizei>(group.vertexCount)
+            );
         }
     }
 
     glBindVertexArray(0);
 }
+
 
 void DecorationRenderer::Render(Decorations& decorations, const svbmath::Vec3& cameraPosition,int viewportWidth,int viewportHeight){
     if (!sceneProgram || !shadowProgram || viewportWidth <= 0 || viewportHeight <= 0) return;
@@ -649,36 +706,55 @@ void DecorationRenderer::Render(Decorations& decorations, const svbmath::Vec3& c
 
     glUseProgram(sceneProgram);
 
-    SetMat4(sceneProgram, "view", view);
-    SetMat4(sceneProgram, "projection", projection);
-    SetMat4(sceneProgram, "lightSpaceMatrix", lightSpaceMatrix);
+    if (sceneUniforms.view != -1) glUniformMatrix4fv(sceneUniforms.view, 1, GL_FALSE, view.m);
 
-    SetVec3(sceneProgram, "lightDirection", lightDirection);
-    SetVec3(sceneProgram, "lightColor", lightColor);
-    SetVec3(sceneProgram, "ambientColor", ambientColor);
-    SetVec3(sceneProgram, "viewPosition", cameraPosition);
+    if (sceneUniforms.projection != -1) glUniformMatrix4fv(sceneUniforms.projection, 1, GL_FALSE, projection.m);
 
-    glUniform1i( glGetUniformLocation(sceneProgram, "diffuseTexture"), 0);
+    if (sceneUniforms.lightSpaceMatrix != -1)
+        glUniformMatrix4fv(
+            sceneUniforms.lightSpaceMatrix,
+            1,
+            GL_FALSE,
+            lightSpaceMatrix.m
+        );
 
-    glUniform1i(glGetUniformLocation(sceneProgram, "shadowMap"),1);
+    if (sceneUniforms.lightDirection != -1)
+        glUniform3f(
+            sceneUniforms.lightDirection,
+            lightDirection.x,
+            lightDirection.y,
+            lightDirection.z
+        );
 
-    glUniform1i(glGetUniformLocation(sceneProgram, "pointLightCount"),static_cast<GLint>(pointLights.size()));
+    if (sceneUniforms.lightColor != -1)
+        glUniform3f(
+            sceneUniforms.lightColor,
+            lightColor.x,
+            lightColor.y,
+            lightColor.z
+        );
 
-    for (size_t i = 0; i < pointLights.size(); ++i){
-        const PointLight& light = pointLights[i];
+    if (sceneUniforms.ambientColor != -1)
+        glUniform3f(
+            sceneUniforms.ambientColor,
+            ambientColor.x,
+            ambientColor.y,
+            ambientColor.z
+        );
 
-        std::string positionName = "pointLightPositionRadius[" + std::to_string(i) + "]";
+    if (sceneUniforms.viewPosition != -1)
+        glUniform3f(
+            sceneUniforms.viewPosition,
+            cameraPosition.x,
+            cameraPosition.y,
+            cameraPosition.z
+        );
 
-        std::string colorName = "pointLightColorIntensity[" + std::to_string(i) + "]";
+    if (sceneUniforms.diffuseTexture != -1) glUniform1i(sceneUniforms.diffuseTexture, 0);
 
-        GLint positionLocation = glGetUniformLocation( sceneProgram, positionName.c_str());
+    if (sceneUniforms.shadowMap != -1) glUniform1i(sceneUniforms.shadowMap, 1);
 
-        GLint colorLocation = glGetUniformLocation( sceneProgram, colorName.c_str());
-
-        glUniform4f(positionLocation,light.position.x, light.position.y,light.position.z,light.radius);
-
-        glUniform4f( colorLocation,light.color.x,light.color.y,light.color.z,light.intensity);
-    }
+    UploadPointLights(cameraPosition);
 
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, shadowTexture);

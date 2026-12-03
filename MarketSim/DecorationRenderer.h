@@ -21,6 +21,34 @@ struct PointLight {
 
 class DecorationRenderer {
 private:
+
+    struct SceneUniforms {
+        GLint view = -1;
+        GLint projection = -1;
+        GLint lightSpaceMatrix = -1;
+
+        GLint lightDirection = -1;
+        GLint lightColor = -1;
+        GLint ambientColor = -1;
+        GLint viewPosition = -1;
+
+        GLint diffuseTexture = -1;
+        GLint shadowMap = -1;
+        GLint pointLightCount = -1;
+
+        GLint isLamp = -1;
+        GLint emissiveColor = -1;
+        GLint emissiveStrength = -1;
+
+        GLint materialDiffuse = -1;
+        GLint materialSpecular = -1;
+        GLint materialShininess = -1;
+        GLint materialAlpha = -1;
+
+        GLint lightPositions[100]{};
+        GLint lightColors[100]{};
+    };
+
     struct TrafficLightInstance {
         TrafficLight controller;
 
@@ -55,6 +83,10 @@ private:
         Mat4 operator*(const Mat4& other) const;
     };
 
+    SceneUniforms sceneUniforms;
+
+    static constexpr int MAX_POINT_LIGHTS = 100;
+
     GLuint sceneProgram = 0;
     GLuint shadowProgram = 0;
 
@@ -64,6 +96,8 @@ private:
 
     int shadowResolution = 1024;
 
+    std::vector<PointLight> activePointLights;
+
     svbmath::Vec3 lightDirection{ -0.4f, -1.0f, -0.3f };
     svbmath::Vec3 lightColor{ 1.0f, 0.96f, 0.88f };
     svbmath::Vec3 ambientColor{ 0.25f, 0.25f, 0.28f };
@@ -71,6 +105,8 @@ private:
     Mat4 lightSpaceMatrix;
 
     std::map<DecType, GPUModel> gpuModels;
+
+    void CacheUniformLocations();
 
     GLuint LoadShader(const std::string& vertexPath,const std::string& fragmentPath);
 
@@ -98,6 +134,8 @@ private:
     bool nightMode = false;
 
 public:
+    void UploadPointLights(const svbmath::Vec3& cameraPosition);
+
     void RegisterTrafficLight(const svbmath::Vec3& position);
 
     void UpdateTrafficLights(float deltaTime);
