@@ -23,12 +23,12 @@ void Bot::init(GLFWwindow* win) {
     for (int i = 0; i < humansCount; i++) {
         auto model = std::make_unique<OBJModel>();
 
-        if (!model->LoadOBJ(std::format("res/models/human{}/man.obj", i + 1), 1.0f)) {
+        if (!model->LoadOBJ(std::format("res/models/human/man.obj", i + 1), 1.0f)) {
             LOG_ERROR(std::format("Cannot load human{}", i + 1));
             continue;
         }
 
-        model->LoadTexture(std::format("res/models/human{}/man_texture.png", i + 1));
+        model->LoadTexture(std::format("res/models/human/man_texture{}.png", i + 1));
         model->CreateVBO();
 
         models.push_back(std::move(model));
