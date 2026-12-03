@@ -228,6 +228,8 @@ int main() {
     LoadAllTextures();
     loadMap("maps/map.json");
 
+    roadRenderer.drawRoadsFromJson(mapJson, roadTexture);
+
     sound.setupBuffers();
     sound.createSources();
 
@@ -360,7 +362,7 @@ int main() {
         UpdateDecorationLighting(decorationRenderer, heure);
         decorationRenderer.Render(decor, cam.getCamPos(), ECRAN_W, ECRAN_H);
 
-        roadRenderer.drawRoadsFromJson(mapJson,allTextures["ROAD"]);
+        roadRenderer.RenderRoads(roadTexture);
 
         gui.renderAll(fpsVars, drone, build.getBuildSettings(), build, sound);
 
