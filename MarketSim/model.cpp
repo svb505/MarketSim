@@ -1,4 +1,5 @@
 #define NOMINMAX
+
 #include "windows.h"
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -12,13 +13,15 @@
 #include "logger.h"
 #include <format>
 #include <filesystem>
+#include <algorithm>
+#include <cmath>
 
 #include <cstdint>
 #include <chrono>
 
 namespace {
     constexpr uint32_t CACHE_MAGIC = 0x4D424A4F; // "OBJM"
-    constexpr uint32_t CACHE_VERSION = 3;         
+    constexpr uint32_t CACHE_VERSION = 3;
 
     template<class T>
     void WritePod(std::ofstream& f, const T& v) {
@@ -57,6 +60,32 @@ namespace {
 
         auto t = std::filesystem::last_write_time(path, ec);
         if (!ec) time = static_cast<int64_t>(t.time_since_epoch().count());
+    }
+
+    // Сгибает ногу в колене: всё, что ниже колена, поворачивается вокруг оси X.
+    // В зоне ky +- kh угол нарастает плавно, поэтому штанина не рвётся.
+    void BendKnee(const Vertex* src, size_t count, float ky, float kz, float kh,
+        float angle, std::vector<Vertex>& out) {
+        out.assign(src, src + count);
+
+        for (auto& v : out) {
+            float w = std::clamp((ky + kh - v.y) / (2.0f * kh), 0.0f, 1.0f);
+            if (w <= 0.0f) continue;               // бедро не трогаем
+            w = w * w * (3.0f - 2.0f * w);         // smoothstep
+
+            const float c = std::cos(angle * w);
+            const float s = std::sin(angle * w);
+
+            const float y = v.y - ky;
+            const float z = v.z - kz;
+            v.y = ky + y * c - z * s;
+            v.z = kz + y * s + z * c;
+
+            const float ny = v.ny;
+            const float nz = v.nz;
+            v.ny = ny * c - nz * s;
+            v.nz = ny * s + nz * c;
+        }
     }
 }
 
@@ -124,8 +153,8 @@ bool OBJModel::SaveCache(const std::string& objPath, const std::string& cachePat
         WriteString(f, p.name);
         WritePod(f, p.bounds.min);
         WritePod(f, p.bounds.max);
-        WritePod(f, static_cast<uint64_t>(p.startVertex));   
-        WritePod(f, static_cast<uint64_t>(p.vertexCount));   
+        WritePod(f, static_cast<uint64_t>(p.startVertex));
+        WritePod(f, static_cast<uint64_t>(p.vertexCount));
     }
 
     f.close();
@@ -148,8 +177,8 @@ bool OBJModel::LoadFromCache(const std::string& objPath, const std::string& cach
     if (!f.is_open()) return false;
 
     auto fail = [&]() {vertices.clear(); materials.clear(); materialGroups.clear(); parts.clear();
-        return false;
-    };
+    return false;
+        };
 
     uint32_t magic = 0, version = 0, vertexSize = 0;
     if (!ReadPod(f, magic) || magic != CACHE_MAGIC) return false;
@@ -234,7 +263,8 @@ bool OBJModel::LoadFromCache(const std::string& objPath, const std::string& cach
         if (!m.texturePath.empty()) m.textureID = LoadTextureFromFile(m.texturePath);
     }
     for (auto& g : materialGroups) {
-        for (const auto& m : materials) { if (m.name == g.material.name) { g.material.textureID = m.textureID; break; }
+        for (const auto& m : materials) {
+            if (m.name == g.material.name) { g.material.textureID = m.textureID; break; }
         }
     }
 
@@ -263,10 +293,10 @@ GLuint OBJModel::LoadTextureFromFile(const std::string& filename) {
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-    glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data );
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
     glBindTexture(GL_TEXTURE_2D, 0);
     stbi_image_free(data);
@@ -309,10 +339,10 @@ bool OBJModel::LoadMTL(const std::string& filename) {
         }
         else if (!current)  continue;
         else if (type == "Ka") {
-            ss >> current->Ka[0]  >> current->Ka[1]  >> current->Ka[2];
+            ss >> current->Ka[0] >> current->Ka[1] >> current->Ka[2];
         }
         else if (type == "Kd") {
-            ss >> current->Kd[0] >> current->Kd[1]  >> current->Kd[2];
+            ss >> current->Kd[0] >> current->Kd[1] >> current->Kd[2];
         }
         else if (type == "Ks") {
             ss >> current->Ks[0] >> current->Ks[1] >> current->Ks[2];
@@ -559,7 +589,7 @@ bool OBJModel::LoadOBJ(const std::string& filename, float scale) {
 
     for (size_t i = 0; i < partStarts.size(); i++) {
         const size_t begin = partStarts[i].second;
-        const size_t end = (i + 1 < partStarts.size())  ? partStarts[i + 1].second
+        const size_t end = (i + 1 < partStarts.size()) ? partStarts[i + 1].second
             : vertices.size();
 
         if (begin >= end) continue;
@@ -623,23 +653,28 @@ void OBJModel::BuildLegRig() {
     legRig.clear();
 
     auto find = [&](const std::string& n) -> const ObjPart* { for (const auto& p : parts) if (p.name == n) return &p;
-        return nullptr;
-    };
+    return nullptr;
+        };
 
     for (const char* side : { "_l", "_r" }) {
         const ObjPart* leg = find(std::string("pants_leg") + side);
         if (!leg) continue;
 
         const float px = (leg->bounds.min.x + leg->bounds.max.x) * 0.5f;
-        const float py = leg->bounds.max.y;                     
+        const float py = leg->bounds.max.y;
         const float pz = (leg->bounds.min.z + leg->bounds.max.z) * 0.5f;
         const float dir = (side[1] == 'l') ? 1.0f : -1.0f;
+
+        const float len = leg->bounds.max.y - leg->bounds.min.y;
+        const float ky = leg->bounds.min.y + len * 0.5f;    // высота колена
+        const float kh = len * 0.07f;                       // половина зоны сгиба
 
         for (const char* base : { "pants_leg", "shoe", "sole" }) {
             if (const ObjPart* p = find(std::string(base) + side)) {
                 LimbRig r;
                 r.start = p->startVertex; r.count = p->vertexCount;
                 r.px = px; r.py = py; r.pz = pz; r.side = dir;
+                r.ky = ky; r.kz = pz; r.kh = kh;
                 legRig.push_back(r);
             }
         }
@@ -683,13 +718,13 @@ void OBJModel::ApplyMaterial(const MaterialGroup& g) {
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, g.material.Ns);
 }
 
-void OBJModel::DrawRange(size_t begin, size_t end) {
+void OBJModel::DrawRange(size_t begin, size_t end, size_t base) {
     for (const auto& g : materialGroups) {
         const size_t b = std::max(begin, g.startVertex);
         const size_t e = std::min(end, g.startVertex + g.vertexCount);
         if (b >= e) continue;
         ApplyMaterial(g);
-        glDrawArrays(GL_TRIANGLES, static_cast<GLint>(b), static_cast<GLsizei>(e - b));
+        glDrawArrays(GL_TRIANGLES, static_cast<GLint>(b - base), static_cast<GLsizei>(e - b));
     }
 }
 
@@ -711,7 +746,7 @@ void OBJModel::Draw(svbmath::Vec3 pos, float yaw, float pitch) {
 
 void OBJModel::DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
     float walkPhase, float intensity, float swingDeg) {
-    if (legRig.empty()) { Draw(pos, yaw, pitch); return; }  
+    if (legRig.empty()) { Draw(pos, yaw, pitch); return; }
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_TEXTURE_2D);
@@ -724,17 +759,39 @@ void OBJModel::DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
     SetupArrays();
 
     const float swing = std::sin(walkPhase) * swingDeg * intensity;
+    const float kneeDeg = 60.0f;      // макс. сгиб при переносе ноги
+    const float kneeBaseDeg = 5.0f;   // лёгкий постоянный сгиб при ходьбе
+    const float degToRad = 3.14159265f / 180.0f;
+
+    auto setPointers = [](const char* base) {
+        glVertexPointer(3, GL_FLOAT, sizeof(Vertex), base);
+        glNormalPointer(GL_FLOAT, sizeof(Vertex), base + 3 * sizeof(float));
+        glTexCoordPointer(2, GL_FLOAT, sizeof(Vertex), base + 6 * sizeof(float));
+        };
     size_t cursor = 0;
 
     for (const auto& leg : legRig) {
-        DrawRange(cursor, leg.start);              
+        DrawRange(cursor, leg.start);
+
+        // колено согнуто, пока нога идёт вперёд (у левой и правой по очереди)
+        const float lift = std::max(0.0f, leg.side * std::cos(walkPhase));
+        const float knee = (kneeBaseDeg + kneeDeg * lift) * intensity * degToRad;
+
+        BendKnee(vertices.data() + leg.start, leg.count, leg.ky, leg.kz, leg.kh, knee, skinned);
+
+        // согнутые вершины рисуем из обычной памяти, исходный VBO не меняется
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        setPointers(reinterpret_cast<const char*>(skinned.data()));
 
         glPushMatrix();
         glTranslatef(leg.px, leg.py, leg.pz);
-        glRotatef(-leg.side * swing, 1, 0, 0);    
+        glRotatef(-leg.side * swing, 1, 0, 0);
         glTranslatef(-leg.px, -leg.py, -leg.pz);
-        DrawRange(leg.start, leg.start + leg.count);
+        DrawRange(leg.start, leg.start + leg.count, leg.start);
         glPopMatrix();
+
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        setPointers(nullptr);
 
         cursor = leg.start + leg.count;
     }

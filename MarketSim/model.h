@@ -25,8 +25,9 @@ struct Material {
 };
 struct LimbRig {
     size_t start = 0, count = 0;
-    float px = 0, py = 0, pz = 0;   // точка вращения (бедро)
-    float side = 1.0f;              // +1 левая, -1 правая
+    float px = 0, py = 0, pz = 0;  
+    float ky, kz, kh;
+    float side = 1.0f;              
 };
 struct ObjPart {
     std::string name;
@@ -43,6 +44,7 @@ struct MaterialGroup {
 
 class OBJModel {
 private:
+    std::vector<Vertex> skinned;
     std::vector<Vertex> vertices;
     std::vector<MaterialGroup> materialGroups;
     std::vector<Material> materials;
@@ -58,7 +60,7 @@ private:
     void SetupArrays();
     void TeardownArrays();
     void ApplyMaterial(const MaterialGroup& g);
-    void DrawRange(size_t begin, size_t end);
+    void DrawRange(size_t begin, size_t end, size_t base = 0);
 public:
     GLuint GetTexture() const;
 
