@@ -533,7 +533,6 @@ public:
 		ImGui::End();
 		popStyle();
 	}
-
 	void renderStatistickWin(){
 		if (!showStat) return;
 
@@ -546,7 +545,7 @@ public:
 
 			ImGui::Text("%s %d$", returnStringFromLang("STAT_P_FOR_DAY").c_str(), stat.purchasesForDay);
 			ImGui::Dummy({ 0.0f,5.0f });
-			ImGui::Text("%s %d$", returnStringFromLang("STAT_SFD_FOR_DAY").c_str(), stat.sallesForDay);
+			ImGui::Text("%s %d", returnStringFromLang("STAT_SFD_FOR_DAY").c_str(), stat.sallesForDay);
 			ImGui::Dummy({ 0.0f, 5.0f });
 			ImGui::Text("%s %d$", returnStringFromLang("STAT_L_FOR_DAY").c_str(), stat.losesForDay);
 			ImGui::Dummy({ 0.0f, 5.0f});
