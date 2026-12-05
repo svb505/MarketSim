@@ -6,6 +6,7 @@
 #include <vector>
 #include "map"
 #include "svbmath.h"
+#include "logger.h"
 
 struct SourceConfig {
     std::string name;
@@ -69,7 +70,7 @@ public:
         SF_INFO info{};
         SNDFILE* file = sf_open(filename, SFM_READ, &info);
         if (!file) {
-            std::cerr << "Failed to load sound: " << filename << "\n";
+            LOG_ERROR(std::format("Failed to load sound: {}",filename));
             return 0;
         }
 

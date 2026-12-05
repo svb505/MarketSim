@@ -50,6 +50,7 @@ std::unordered_map<std::string, std::string> texturesNamesAndPaths = {
      {"FC1",prevPath + "fc1.jpg"},
     { "FC2",prevPath + "fc2.jpg" },
     {"SNOW", texturePath + "snow.jpg"},
+    {"BaseFPV",prevPath + "fpv.png" }
 
 };
 

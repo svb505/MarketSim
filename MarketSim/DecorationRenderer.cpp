@@ -9,6 +9,8 @@
 #include "LoadingWin.h"
 #include "TrafficLight.h"
 #include "variables.h"
+#include "logger.h"
+#include <format>
 
 namespace {
     constexpr float PI = 3.14159265358979323846f;
@@ -338,7 +340,7 @@ std::string DecorationRenderer::ReadFile(const std::string& path){
     std::ifstream file(path);
 
     if (!file.is_open()) {
-        std::cerr << "Shader file not found: " << path << '\n';
+        LOG_ERROR(std::format("Shader file not found: {}",path));
         return {};
     }
 
@@ -369,7 +371,7 @@ GLuint DecorationRenderer::CompileShader(GLenum type,const std::string& source){
 
         glGetShaderInfoLog(shader, length, nullptr, log.data());
 
-        std::cerr << "Shader compilation failed:\n"  << log << '\n';
+        LOG_ERROR(std::format("Shader compilation failed: {}",log));
 
         glDeleteShader(shader);
         return 0;
@@ -411,7 +413,7 @@ GLuint DecorationRenderer::LoadShader( const std::string& vertexPath, const std:
 
         glGetProgramInfoLog(program, length, nullptr, log.data());
 
-        std::cerr << "Shader linking failed:\n" << log << '\n';
+        LOG_ERROR(std::format("Shader linking failed: {}",log));
 
         glDeleteProgram(program);
         program = 0;
@@ -480,7 +482,7 @@ bool DecorationRenderer::CreateShadowMap(){
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    if (!complete) std::cerr << "Decoration shadow framebuffer is incomplete\n";
+    if (!complete) LOG_ERROR("Decoration shadow framebuffer is incomplete");
 
     return complete;
 }

@@ -27,7 +27,7 @@
 #include "text.h"
 #include <format>
 #include "GUI.h"
-#include "drone.h"
+#include "marketSystem.h"
 #include "actions.h"
 #include "database.h"
 #include "sound.h"
@@ -150,7 +150,7 @@ int main() {
     Logger::initLogger();
 
     GUI gui;
-    FPVDrone drone;
+    MarketSystem drone;
 
     CameraParams& params = cam.getCamParams();
 
@@ -175,7 +175,7 @@ int main() {
     }
 
     glfwWindowHint(GLFW_SAMPLES, 16);
-    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V2.8.1", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V2.9.1", NULL, NULL);
 
     if (!window) {
         LOG_ERROR("Failed to create window");
@@ -208,7 +208,7 @@ int main() {
     sessionNumber = getSessionNumber();
 
     if (!decorationRenderer.Initialize("shaders", 1024)) {
-        std::cerr << "Failed to initialize DecorationRenderer\n";
+        LOG_ERROR("Failed to initialize DecorationRenderer");
     }
 
     glClearColor(0.6f, 0.8f, 1.0f, 1.0f);;

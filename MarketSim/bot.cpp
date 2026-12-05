@@ -130,7 +130,7 @@ bool Bot::checkCollision( const svbmath::Vec3& newPos, Building& building){
 bool Bot::isActive() const{
     return active;
 }
-bool Bot::findDrone(FPVDrone& drone) {
+bool Bot::findDrone(MarketSystem& drone) {
     auto& objects = drone.getPlacedEquip();
 
     bool found = false;
@@ -164,7 +164,7 @@ bool Bot::findDrone(FPVDrone& drone) {
 
     return found;
 }
-void Bot::spawn(FPVDrone& drone,Building& building){
+void Bot::spawn(MarketSystem& drone,Building& building){
     if (active || !isOpen) return;
 
     if (!findDrone(drone)) return;
@@ -290,7 +290,7 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
         }
     }
 }
-bool Bot::takeDrone( FPVDrone& drone){
+bool Bot::takeDrone( MarketSystem& drone){
     auto& objects = drone.getPlacedEquip();
 
     const float takeRadius = 1.3f;
@@ -328,7 +328,7 @@ bool Bot::takeDrone( FPVDrone& drone){
 
     return false;
 }
-void Bot::update(float dt,Camera& cam, FPVDrone& drone,Building& building,Sound& sound, bool moving){
+void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,Sound& sound, bool moving){
     if (!active || !isOpen) return;
 
     float target = moving ? 1.0f : 0.0f;

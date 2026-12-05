@@ -1,4 +1,4 @@
-#include "drone.h"
+#include "marketSystem.h"
 #include "text.h"
 #include <glad/glad.h>
 #include "variables.h"
@@ -16,8 +16,9 @@
 #include "LoadingWin.h"
 #include <future>
 
-GLuint FPVDrone::returnCompPreview(const std::string& key) {
+GLuint MarketSystem::returnCompPreview(const std::string& key) {
     static const std::unordered_map<std::string, std::string> compTextures = {
+        { name, "BaseFPV"},
         {"FRAME1", "FRM1"},
         {"FRAME2", "FRM2"},
         {"CAM1", "CAM1"},
@@ -66,11 +67,11 @@ GLuint FPVDrone::returnCompPreview(const std::string& key) {
 
     return LoadTexture(textureIt->second.c_str());
 }
-std::map<CompType, std::vector<std::string>>& FPVDrone::getEquipTypes() {
+std::map<CompType, std::vector<std::string>>& MarketSystem::getEquipTypes() {
     return equipTypes;
 }
 
-void FPVDrone::reloadCompModels() {
+void MarketSystem::reloadCompModels() {
     allCompModels.clear();
 
     for (const auto& [objName, paths] : allCompPaths) {
@@ -84,7 +85,7 @@ void FPVDrone::reloadCompModels() {
     }
 }
 
-void FPVDrone::reInitListes() {
+void MarketSystem::reInitListes() {
     baseEquipment = { lang[currLang]["FRAME1"].get<std::string>(),
         lang[currLang]["CAM1"].get<std::string>(),
         lang[currLang]["BAT450"].get<std::string>(), lang[currLang]["MTR1"].get<std::string>(),
@@ -227,7 +228,7 @@ void FPVDrone::reInitListes() {
 
     reloadCompModels();
 }
-void FPVDrone::consumeComponents() {
+void MarketSystem::consumeComponents() {
     struct Need { std::vector<int> idx; int count; };
     const std::vector<Need> needs = {
         {{0, 16}, 1},            // frame
@@ -256,7 +257,7 @@ void FPVDrone::consumeComponents() {
         }
     }
 }
-void FPVDrone::init(GLFWwindow* win) {
+void MarketSystem::init(GLFWwindow* win) {
     LoadingScreen::Show(win, "Loading assets...");
 
     markerModel.LoadOBJ("res/models/marker/free_slot_marker.obj", 0.08f);
@@ -292,10 +293,10 @@ void FPVDrone::init(GLFWwindow* win) {
         allCompModels.emplace(objName, std::move(model));
     }
 }
-Components& FPVDrone::getComp() {
+Components& MarketSystem::getComp() {
     return comp;
 }
-std::vector<svbmath::Vec3> FPVDrone::generateShelfPoints(const Shelf& shelf) {
+std::vector<svbmath::Vec3> MarketSystem::generateShelfPoints(const Shelf& shelf) {
     std::vector<svbmath::Vec3> points;
 
     const int count = 5;
@@ -338,10 +339,10 @@ std::vector<svbmath::Vec3> FPVDrone::generateShelfPoints(const Shelf& shelf) {
 
     return points;
 }
-std::vector<PlacedObject>& FPVDrone::getPlacedEquip() {
+std::vector<PlacedObject>& MarketSystem::getPlacedEquip() {
     return placedObjects;
 }
-void FPVDrone::drawAvaibleShelfPos() {
+void MarketSystem::drawAvaibleShelfPos() {
     for (auto& shelf : positionsOnShelves) {
 
         bool occupied = false;
@@ -359,7 +360,7 @@ void FPVDrone::drawAvaibleShelfPos() {
         if (!shelf.busy && !occupied) markerModel.Draw(shelf.pos, shelfYaw, 0.0f);
     }
 }
-void FPVDrone::initCoordinatesForShelves(Building& build) {
+void MarketSystem::initCoordinatesForShelves(Building& build) {
     for (const auto& shelf : build.getShelves()){
         auto points = generateShelfPoints(shelf);
 
@@ -367,7 +368,7 @@ void FPVDrone::initCoordinatesForShelves(Building& build) {
     }
     
 }
-void FPVDrone::checkIfCanPlaceInShelf(Camera& cam) {
+void MarketSystem::checkIfCanPlaceInShelf(Camera& cam) {
     for (auto& obj : positionsOnShelves) {
         if (svbmath::InRadius(cam.getCamPos(), obj.pos, 1.0f) && 
             (objName == baseEquipment[7] || objName == getStringFromJson("DRONE_Assemblee")
@@ -386,33 +387,33 @@ void FPVDrone::checkIfCanPlaceInShelf(Camera& cam) {
         }
     }
 }
-std::vector<ShelfSetting>& FPVDrone::getShelfPositions() {
+std::vector<ShelfSetting>& MarketSystem::getShelfPositions() {
     return positionsOnShelves;
 }
-bool FPVDrone::isPlaced(const std::string& name) const {
+bool MarketSystem::isPlaced(const std::string& name) const {
     for (const auto& obj : placedObjects) {
         if (obj.name == name)
             return true;
     }
     return false;
 }
-bool FPVDrone::getShowText() {
+bool MarketSystem::getShowText() {
     return showText;
 }
-const std::vector<std::string>& FPVDrone::getBaseEquip() {
+const std::vector<std::string>& MarketSystem::getBaseEquip() {
     return baseEquipment;
 }
-const std::map<std::string, float>& FPVDrone::getEquipPrice() {
+const std::map<std::string, float>& MarketSystem::getEquipPrice() {
     return equipmentPrice;
 }
-std::vector<Package>& FPVDrone::getOrderEquip() {
+std::vector<Package>& MarketSystem::getOrderEquip() {
     return boxesWithEquip;
 }
-void FPVDrone::drawAllBoxes() {
+void MarketSystem::drawAllBoxes() {
     for (auto& box : boxesWithEquip) if (box.render) 
         drawBox(0.6f, 0.6f, 0.6f, box.pos, box.texture);
 }
-void FPVDrone::drawAllPlacedObjects(OBJModel& objmodel) {
+void MarketSystem::drawAllPlacedObjects(OBJModel& objmodel) {
     for (const auto& obj : placedObjects) {
         glPushMatrix();
 
@@ -438,7 +439,7 @@ void FPVDrone::drawAllPlacedObjects(OBJModel& objmodel) {
         glPopMatrix();
     }
 }
-void FPVDrone::checkIfCanCreateDrone(Camera& cam, CashRegister& build) {
+void MarketSystem::checkIfCanCreateDrone(Camera& cam, CashRegister& build) {
     comp = { 0,0,0,0,0,0,0 };
 
     svbmath::Vec3 basePos;
@@ -471,7 +472,7 @@ void FPVDrone::checkIfCanCreateDrone(Camera& cam, CashRegister& build) {
         canCreateDrone = true;
     }
 }
-void FPVDrone::drawEquipModel(std::string model,Camera& cam,bool placed,OBJModel& objmodel) {    
+void MarketSystem::drawEquipModel(std::string model,Camera& cam,bool placed,OBJModel& objmodel) {    
     if (placed) {
         for (const auto& obj : placedObjects) {
             if (obj.name != model) continue;
@@ -524,7 +525,7 @@ void FPVDrone::drawEquipModel(std::string model,Camera& cam,bool placed,OBJModel
 
     glPopMatrix();
 }
-void FPVDrone::checkBoxesIntersection(Camera& cam) {
+void MarketSystem::checkBoxesIntersection(Camera& cam) {
     canTakeObj = false;
 
     for (auto it = boxesWithEquip.begin(); it != boxesWithEquip.end(); ){
@@ -550,7 +551,7 @@ void FPVDrone::checkBoxesIntersection(Camera& cam) {
         ++it;
     }
 }
-void FPVDrone::sendPackage(std::vector<std::string>& equip, BuildingSettings& build) {
+void MarketSystem::sendPackage(std::vector<std::string>& equip, BuildingSettings& build) {
     float step = 0.2f;
 
     svbmath::Vec3 boxPos = { 0.0f,0.0f,0.0f };
@@ -569,7 +570,7 @@ void FPVDrone::sendPackage(std::vector<std::string>& equip, BuildingSettings& bu
     boxesWithEquip.push_back({ equip, boxPos, texture, false, 0 });
     inDelivery = true;
 }
-void FPVDrone::delivery(float dt) {
+void MarketSystem::delivery(float dt) {
     if (inDelivery) {
         if (deliveryTime > 0.0f) deliveryTime -= dt;
         else {
@@ -588,6 +589,6 @@ void FPVDrone::delivery(float dt) {
         }
     }
 }
-void FPVDrone::addPlacedObj(std::string name, svbmath::Vec3 pos) {
+void MarketSystem::addPlacedObj(std::string name, svbmath::Vec3 pos) {
     placedObjects.push_back({ name, pos });
 }

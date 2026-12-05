@@ -1,7 +1,7 @@
 #pragma once
 #include "svbmath.h"
 #include "camera.h"
-#include "drone.h"
+#include "marketSystem.h"
 #include "building.h"
 #include "sound.h"
 #include "model.h"
@@ -50,8 +50,8 @@ private:
 
     float globalPrice = 0.0f;
 
-    bool findDrone(FPVDrone& drone);
-    bool takeDrone(FPVDrone& drone);
+    bool findDrone(MarketSystem& drone);
+    bool takeDrone(MarketSystem& drone);
 
     void moveTo(const svbmath::Vec3& target,
         float dt,
@@ -61,12 +61,12 @@ public:
     void init(GLFWwindow* win);
 
     bool checkCollision(const svbmath::Vec3& newPos, Building& building);
-    void update(float dt, Camera& cam,FPVDrone& drone, Building& building, Sound& sound, bool moving);
+    void update(float dt, Camera& cam,MarketSystem& drone, Building& building, Sound& sound, bool moving);
 
     void draw();
 
     bool isActive() const;
 
     float calculateRating(const std::vector<PurchasedItem>& items);
-    void spawn(FPVDrone& drone, Building& building);
+    void spawn(MarketSystem& drone, Building& building);
 };

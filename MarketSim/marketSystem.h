@@ -45,7 +45,7 @@ enum class CompType{
     TYPE3
 };
 
-class FPVDrone {
+class MarketSystem {
 private:
     Components comp;
     std::string name = getStringFromJson("DRONE_Achetee");

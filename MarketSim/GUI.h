@@ -4,7 +4,7 @@
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 #include "variables.h"
-#include "drone.h"
+#include "marketSystem.h"
 #include <algorithm>
 #include "database.h"
 #include "jsonParcer.h"
@@ -17,6 +17,7 @@
 #include "Sound.h"
 #include "texture.h"
 #include "statistick.h"
+#include "logger.h"
 
 class GUI {
 private:
@@ -47,7 +48,7 @@ private:
 	const ImVec4 colAccent = ImVec4(0.40f, 0.70f, 1.00f, 1.0f);
 	const ImVec4 colDim = ImVec4(0.60f, 0.60f, 0.65f, 1.0f);
 
-	static float getCost(const std::string& key,FPVDrone& drone) {
+	static float getCost(const std::string& key,MarketSystem& drone) {
 		const auto& prices = drone.getEquipPrice();
 		auto it = prices.find(key);
 		return it != prices.end() ? it->second : 0.0f;
@@ -165,7 +166,7 @@ public:
 		);
 
 		if (!font) {
-			std::cout << "ERROR: Failed to load res/ARIAL.ttf\n";
+			LOG_ERROR("ERROR: Failed to load res/ARIAL.ttf");
 			io.Fonts->AddFontDefault();
 		}
 
@@ -272,7 +273,7 @@ public:
 		ImGui::End();
 		popStyle();
 	}
-	void renderMainWindow(FPS& fps, FPVDrone& drone, BuildingSettings& build) {
+	void renderMainWindow(FPS& fps, MarketSystem& drone, BuildingSettings& build) {
 		auto comp = drone.getComp();
 
 		pushStyle();
@@ -354,7 +355,7 @@ public:
 
 		popStyle();
 	}
-	void renderBuyingWindow(FPVDrone& drone, BuildingSettings& build, const float& spacing) {
+	void renderBuyingWindow(MarketSystem& drone, BuildingSettings& build, const float& spacing) {
 		if (!buyingWin) return;
 		
 		pushStyle();
@@ -470,7 +471,7 @@ public:
 		ImGui::End();
 		popStyle();
 	}
-	void renderPricesWindow(FPVDrone& drone) {
+	void renderPricesWindow(MarketSystem& drone) {
 		if (!showPrices) return;
 
 		pushStyle();
@@ -572,7 +573,7 @@ public:
     	ImGui::EndPopup();
 	}
 	}
-	void renderAll(FPS& fps, FPVDrone& drone, BuildingSettings& buildSettings,
+	void renderAll(FPS& fps, MarketSystem& drone, BuildingSettings& buildSettings,
 		Building& build, Sound& sound) {
 		renderMainWindow(fps, drone, buildSettings);
 		renderPerformanceWindow(fps);

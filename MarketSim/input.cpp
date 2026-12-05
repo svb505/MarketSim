@@ -5,7 +5,7 @@
 #include <cmath>
 #include "camera.h"
 #include "variables.h"
-#include "drone.h"
+#include "marketSystem.h"
 #include "svbmath.h"
 #include "sound.h"
 #include "actions.h"
@@ -20,7 +20,7 @@ inline bool isPressed(GLFWwindow* w, int key, bool& prev) {
     return result;
 }
 
-void processInput(GLFWwindow* window, Camera& cam, FPVDrone& drone,float dt,
+void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
     svbmath::Vec3 point, Sound& sound) {
     cam.getOldCamPos() = cam.getCamPos();
 
