@@ -1,6 +1,7 @@
 {
     "CURR_LANG": "FR",
     "DEVMODE": true,
+    "MAX_RENDER_DIST": 40.672000885009766,
     "SECSYS": true,
     "WINTER": false
 }

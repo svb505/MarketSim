@@ -75,7 +75,8 @@
         "TONEXTLVL": "To next level: ",
         "WINDOWS": "Windows",
         "WINTER_MODE": "Winter mode",
-        "WIN_COMM": "Order window"
+        "WIN_COMM": "Order window",
+        "MAX_RENDER":"Max render distance"
     },
     "FR": {
         "ADD_TO_CARD": "Ajouter à panier",
@@ -153,7 +154,8 @@
         "TONEXTLVL": "Pour prochaine niveau: ",
         "WINDOWS": "Fenêtres",
         "WINTER_MODE": "Mode l'hiver",
-        "WIN_COMM": "Fenêtre de commande"
+        "WIN_COMM": "Fenêtre de commande",
+        "MAX_RENDER":"Distance maximale de render"
     },
     "RU": {
         "ADD_TO_CARD": "Добавить в корзину",
@@ -231,6 +233,7 @@
         "TONEXTLVL": "До следующего уровня: ",
         "WINDOWS": "Окна",
         "WINTER_MODE": "Зимний режим",
-        "WIN_COMM": "Окно заказов"
+        "WIN_COMM": "Окно заказов",
+        "MAX_RENDER":"Максимальная дальность прорисовки"
     }
 }

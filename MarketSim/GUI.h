@@ -208,6 +208,15 @@ public:
 				ImGui::TextColored(colDim, returnStringFromLang("SEC_SYS_BUYED").c_str());
 			}
 
+			ImGui::Text(returnStringFromLang("MAX_RENDER").c_str());
+
+			ImGui::PushItemWidth(250.0f);
+			ImGui::SliderFloat("##MAX_RENDER_DIST", &MAX_RENDER_DIST,
+				0.0f, 100.0f);
+			ImGui::PopItemWidth();
+
+			
+
 			ImGui::PopItemWidth();
 		}
 

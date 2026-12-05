@@ -8,7 +8,7 @@
 #include <cstddef>
 #include "LoadingWin.h"
 #include "TrafficLight.h"
-
+#include "variables.h"
 
 namespace {
     constexpr float PI = 3.14159265358979323846f;
@@ -742,6 +742,8 @@ void DecorationRenderer::Render(Decorations& decorations, const svbmath::Vec3& c
     SetMat4(shadowProgram,"lightSpaceMatrix", lightSpaceMatrix );
 
     for (const DecorationInstance& decoration : instances) {
+        if (!svbmath::InRadius(decoration.position, cameraPosition, MAX_RENDER_DIST) 
+            && decoration.type != DecType::STREET) continue;
 
         auto modelIt = models.find(decoration.type);
 
@@ -823,6 +825,8 @@ void DecorationRenderer::Render(Decorations& decorations, const svbmath::Vec3& c
     glFrontFace(GL_CCW);
 
     for (const DecorationInstance& decoration : instances) {
+        if (!svbmath::InRadius(decoration.position, cameraPosition, MAX_RENDER_DIST)
+            && decoration.type != DecType::STREET) continue;
 
         auto modelIt = models.find(decoration.type);
 

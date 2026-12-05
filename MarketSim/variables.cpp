@@ -3,6 +3,7 @@
 
 using json = nlohmann::json;
 
+float MAX_RENDER_DIST        = 40.0f;
 std::string objName          = "";
 int ECRAN_W                  = 1400;
 int ECRAN_H                  = 900;

@@ -154,8 +154,9 @@ int main() {
 
     CameraParams& params = cam.getCamParams();
 
-    if (!dbIsExists()) createDb();
+    MAX_RENDER_DIST = getFloatFromJson("MAX_RENDER_DIST");
 
+    if (!dbIsExists()) createDb();
 
     for (auto& p : getDataForPlayer().players) {
         myBalance = p.balance;
@@ -410,6 +411,7 @@ int main() {
     saveStatistickToJSON(stat);
 
     changePlayerConfig("WINTER", isWinter, "config.json");
+    changePlayerConfig("MAX_RENDER_DIST", MAX_RENDER_DIST, "config.json");
 
     saveDayToDb(day);
     saveLevelAndPurchasesToDb(level,purchasesForSession);
