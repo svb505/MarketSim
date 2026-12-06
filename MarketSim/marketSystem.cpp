@@ -411,7 +411,7 @@ std::vector<Package>& MarketSystem::getOrderEquip() {
 }
 void MarketSystem::drawAllBoxes() {
     for (auto& box : boxesWithEquip) if (box.render) 
-        drawBox(0.6f, 0.6f, 0.6f, box.pos, box.texture);
+        drawBox(0.6f, 0.6f, 0.6f, box.pos, box.texture, box.canTake);
 }
 void MarketSystem::drawAllPlacedObjects(OBJModel& objmodel) {
     for (const auto& obj : placedObjects) {
@@ -538,6 +538,7 @@ void MarketSystem::checkBoxesIntersection(Camera& cam) {
 
         if (box.render && canInteract(cam.getCamPos(),cam.getCamForward(),box.pos,4.0f)) {
             canTakeObj = true;
+            box.canTake = true;
 
             float size = 64.0f;
             float x = (ECRAN_W - size) / 2.0f;
@@ -547,6 +548,7 @@ void MarketSystem::checkBoxesIntersection(Camera& cam) {
 
             RenderTextHUD( x - 30.0f, y - 30.0f, 1.0f,1.0f,1.0f,"E", ECRAN_W, ECRAN_H);
         }
+        else  box.canTake = false;
 
         ++it;
     }

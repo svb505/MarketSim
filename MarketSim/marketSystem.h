@@ -25,6 +25,7 @@ struct Package {
 
     int currentIndex = 0;
     bool render = false;
+    bool canTake = false;
 };
 struct PlacedObject {
     std::string name;
