@@ -63,6 +63,7 @@ DecorationRenderer decorationRenderer;
 RoadRenderer roadRenderer;
 Weather weat;
 
+
 void UpdateDecorationLighting( DecorationRenderer& renderer,float hour){
     if (hour >= 7.0f && hour < 18.0f) {
         renderer.SetLightDirection({-0.4f, -1.0f, -0.3f});
@@ -177,8 +178,14 @@ int main() {
         return -1;
     }
 
+    GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+    const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+    ECRAN_W = mode->width;
+    ECRAN_H = mode->height;
+
     glfwWindowHint(GLFW_SAMPLES, 16);
-    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V2.9.1", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V2.9.1", monitor, NULL);
 
     if (!window) {
         LOG_ERROR("Failed to create window");

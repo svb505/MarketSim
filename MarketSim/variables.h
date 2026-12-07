@@ -10,6 +10,7 @@ struct FPS {
     int frames = 0;
 };
 
+extern bool fullscreen;
 extern float MAX_RENDER_DIST;
 extern std::string objName;
 extern float myBalance;

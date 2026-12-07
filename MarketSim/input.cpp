@@ -10,6 +10,19 @@
 #include "sound.h"
 #include "actions.h"
 
+void toggleFullscreen(GLFWwindow* window) {
+    fullscreen = !fullscreen;
+
+    if (fullscreen) {
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+
+        glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+    }
+    else {
+        glfwSetWindowMonitor(window, nullptr, 100, 100, 1280, 720, GLFW_DONT_CARE);
+    }
+}
 inline bool isDown(GLFWwindow* w, int key) {
     return glfwGetKey(w, key) == GLFW_PRESS;
 }
@@ -41,6 +54,7 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
 
     static bool prevAlt = false;
     static bool prevE = false;
+    static bool prevF11 = false;
 
     bool pressE = isPressed(window, GLFW_KEY_E, prevE);
 
@@ -168,4 +182,5 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
         pos.x -= rightX * currentSpeed * dt;
         pos.z -= rightZ * currentSpeed * dt;
     }
+    if (isPressed(window, GLFW_KEY_F11, prevF11)) toggleFullscreen(window);
 }
