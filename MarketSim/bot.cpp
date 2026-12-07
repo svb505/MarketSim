@@ -130,16 +130,16 @@ bool Bot::checkCollision( const svbmath::Vec3& newPos, Building& building){
 bool Bot::isActive() const{
     return active;
 }
-bool Bot::findDrone(MarketSystem& drone) {
-    auto& objects = drone.getPlacedEquip();
+bool Bot::findDrone(MarketSystem& market) {
+    auto& objects = market.getPlacedEquip();
 
     bool found = false;
     float bestPrice = 0.0f;
 
     for (const auto& obj : objects) {
         if (obj.name != getStringFromJson("DRONE_Achetee") && obj.name != getStringFromJson("DRONE_Assemblee") &&
-            obj.name != drone.getBaseEquip()[5] && obj.name != drone.getBaseEquip()[15] &&
-            obj.name != drone.getBaseEquip()[14] && obj.name != drone.getBaseEquip()[6]) {
+            obj.name != market.getBaseEquip()[5] && obj.name != market.getBaseEquip()[15] &&
+            obj.name != market.getBaseEquip()[14] && obj.name != market.getBaseEquip()[6]) {
             continue;
         }
 
@@ -148,10 +148,10 @@ bool Bot::findDrone(MarketSystem& drone) {
 
         if (obj.name == getStringFromJson("DRONE_Achetee")) price = priceForT1;
         else if (obj.name == getStringFromJson("DRONE_Assemblee")) price = priceForT2;
-        else if (obj.name == drone.getBaseEquip()[5]) price = priceForController1;
-        else if (obj.name == drone.getBaseEquip()[6]) price = priceForGoggles1;
-        else if (obj.name == drone.getBaseEquip()[14]) price = priceForController2;
-        else if (obj.name == drone.getBaseEquip()[15]) price = priceForGoggles2;
+        else if (obj.name == market.getBaseEquip()[5]) price = priceForController1;
+        else if (obj.name == market.getBaseEquip()[6]) price = priceForGoggles1;
+        else if (obj.name == market.getBaseEquip()[14]) price = priceForController2;
+        else if (obj.name == market.getBaseEquip()[15]) price = priceForGoggles2;
 
         if (!found || price < bestPrice) {
             found = true;
@@ -164,10 +164,10 @@ bool Bot::findDrone(MarketSystem& drone) {
 
     return found;
 }
-void Bot::spawn(MarketSystem& drone,Building& building){
+void Bot::spawn(MarketSystem& market,Building& building){
     if (active || !isOpen) return;
 
-    if (!findDrone(drone)) return;
+    if (!findDrone(market)) return;
 
     position = { 0.0f, 0.0f, 4.5f};
 
@@ -290,8 +290,8 @@ void Bot::moveTo( const svbmath::Vec3& target,float dt,  Building& building){
         }
     }
 }
-bool Bot::takeDrone( MarketSystem& drone){
-    auto& objects = drone.getPlacedEquip();
+bool Bot::takeDrone(MarketSystem& market){
+    auto& objects = market.getPlacedEquip();
 
     const float takeRadius = 1.3f;
 
@@ -306,7 +306,7 @@ bool Bot::takeDrone( MarketSystem& drone){
         objects.erase(it);
 
 
-        auto& shelfPositions = drone.getShelfPositions();
+        auto& shelfPositions = market.getShelfPositions();
 
         for (auto& shelf : shelfPositions){
             if (InRadiusXZ(shelf.pos,targetShelf,0.2f)){
@@ -328,7 +328,7 @@ bool Bot::takeDrone( MarketSystem& drone){
 
     return false;
 }
-void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,Sound& sound, bool moving){
+void Bot::update(float dt,Camera& cam, MarketSystem& market,Building& building,Sound& sound, bool moving){
     if (!active || !isOpen) return;
 
     float target = moving ? 1.0f : 0.0f;
@@ -341,7 +341,7 @@ void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,So
         moveTo( shelfApproachTarget,dt, building);
 
         if (InRadiusXZ( position, shelfApproachTarget, 0.45f)){
-            if (takeDrone(drone)){
+            if (takeDrone(market)){
                 state = BotState::GoingToCash;
 
                LOG_INFO("BOT GOING TO CASH");
@@ -358,10 +358,10 @@ void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,So
 
             if (droneModel == getStringFromJson("DRONE_Achetee")) price = priceForT1;
             else if (droneModel == getStringFromJson("DRONE_Assemblee")) price = priceForT2;
-            else if (droneModel == drone.getBaseEquip()[5]) price = priceForController1;
-            else if (droneModel == drone.getBaseEquip()[6]) price = priceForGoggles1;
-            else if (droneModel == drone.getBaseEquip()[14]) price = priceForController2;
-            else if (droneModel == drone.getBaseEquip()[15]) price = priceForGoggles2;
+            else if (droneModel == market.getBaseEquip()[5]) price = priceForController1;
+            else if (droneModel == market.getBaseEquip()[6]) price = priceForGoggles1;
+            else if (droneModel == market.getBaseEquip()[14]) price = priceForController2;
+            else if (droneModel == market.getBaseEquip()[15]) price = priceForGoggles2;
 
             float probability = svbmath::randFloat(0.0f, 1.0f);
 
@@ -375,7 +375,7 @@ void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,So
             }
 
             float basePrice = (droneModel != getStringFromJson("DRONE_Assemblee")) ? 
-                drone.getEquipPrice().at(droneModel) : 0.0f;
+                market.getEquipPrice().at(droneModel) : 0.0f;
 
             std::vector<PurchasedItem> basket = {{basePrice, price}};
 
@@ -416,7 +416,7 @@ void Bot::update(float dt,Camera& cam, MarketSystem& drone,Building& building,So
             saveDataForPlayer(totalSum, averageRating(), "+");
 
             float basePrice = (droneModel != getStringFromJson("DRONE_Assemblee")) ?
-                drone.getEquipPrice().at(droneModel) : 0.0f;
+                market.getEquipPrice().at(droneModel) : 0.0f;
 
             std::vector<PurchasedItem> basket = { { basePrice, totalSum } };
 

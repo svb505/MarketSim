@@ -50,8 +50,8 @@ private:
 
     float globalPrice = 0.0f;
 
-    bool findDrone(MarketSystem& drone);
-    bool takeDrone(MarketSystem& drone);
+    bool findDrone(MarketSystem& market);
+    bool takeDrone(MarketSystem& market);
 
     void moveTo(const svbmath::Vec3& target,
         float dt,
@@ -61,12 +61,12 @@ public:
     void init(GLFWwindow* win);
 
     bool checkCollision(const svbmath::Vec3& newPos, Building& building);
-    void update(float dt, Camera& cam,MarketSystem& drone, Building& building, Sound& sound, bool moving);
+    void update(float dt, Camera& cam,MarketSystem& market, Building& building, Sound& sound, bool moving);
 
     void draw();
 
     bool isActive() const;
 
     float calculateRating(const std::vector<PurchasedItem>& items);
-    void spawn(MarketSystem& drone, Building& building);
+    void spawn(MarketSystem& market, Building& building);
 };

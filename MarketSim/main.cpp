@@ -150,7 +150,7 @@ int main() {
     Logger::initLogger();
 
     GUI gui;
-    MarketSystem drone;
+    MarketSystem market;
 
     CameraParams& params = cam.getCamParams();
 
@@ -290,8 +290,8 @@ int main() {
 
     svbmath::Vec3 point;
 
-    drone.init(window);
-    drone.initCoordinatesForShelves(build);
+    market.init(window);
+    market.initCoordinatesForShelves(build);
 
     bot.init(window);
 
@@ -310,11 +310,11 @@ int main() {
 
         sessionTime += fpsVars.deltaTime;
 
-        if (!bot.isActive()) bot.spawn(drone, build);
+        if (!bot.isActive()) bot.spawn(market, build);
 
-        bot.update(fpsVars.deltaTime, cam, drone, build, sound, true);
+        bot.update(fpsVars.deltaTime, cam, market, build, sound, true);
 
-        processInput(window, cam, drone, fpsVars.deltaTime, point, sound);
+        processInput(window, cam, market, fpsVars.deltaTime, point, sound);
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -326,9 +326,9 @@ int main() {
         glEnable(GL_POLYGON_OFFSET_FILL);
         glPolygonOffset(-2.0f, -2.0f);
 
-        drone.delivery(fpsVars.deltaTime);
-        drone.drawAllBoxes();
-        drone.checkIfCanPlaceInShelf(cam);
+        market.delivery(fpsVars.deltaTime);
+        market.drawAllBoxes();
+        market.checkIfCanPlaceInShelf(cam);
 
         bot.draw();
 
@@ -337,10 +337,10 @@ int main() {
             weat.draw();
         }
 
-        if (canDrawEquipModel && !objName.empty()) drone.drawEquipModel(objName, cam, false, base);
+        if (canDrawEquipModel && !objName.empty()) market.drawEquipModel(objName, cam, false, base);
 
-        drone.drawAllPlacedObjects(base);
-        drone.drawAvaibleShelfPos();
+        market.drawAllPlacedObjects(base);
+        market.drawAvaibleShelfPos();
 
         bool isNight = (hour >= 20 || hour < 6);
 
@@ -355,7 +355,7 @@ int main() {
 
         roadRenderer.RenderRoads(allTextures["ROAD"]);
 
-        gui.renderAll(fpsVars, drone, build.getBuildSettings(), build, sound);
+        gui.renderAll(fpsVars,market, build.getBuildSettings(), build, sound);
 
         ImGui::Render();
 
@@ -388,12 +388,12 @@ int main() {
         }
 
 
-        drone.checkBoxesIntersection(cam);
-        drone.checkIfCanCreateDrone(cam, build.getCashRegister());
+        market.checkBoxesIntersection(cam);
+        market.checkIfCanCreateDrone(cam, build.getCashRegister());
 
         if (decor.checkCollision(cam)) cam.getCamPos() = cam.getOldCamPos();
 
-        if (drone.getShowText()) {
+        if (market.getShowText()) {
             RenderTextHUD(ECRAN_W / 2, ECRAN_H / 2, 1.0f, 0.0f, 0.0f,
                 "Your package has arrived", ECRAN_W, ECRAN_H);
         }

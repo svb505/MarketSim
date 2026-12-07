@@ -73,11 +73,9 @@ private:
 			returnStringFromLang("SELL_PRICE").c_str(), price,
 			returnStringFromLang("MARKUP").c_str(), markup);
 
-		// Слайдер; в тексте на самом слайдере — лучшая цена
 		const std::string fmt = std::format("%.0f   ({}: {:.0f})", lang[currLang]["BEST_PRICE"].get<std::string>().c_str(), best);
 		ImGui::SliderFloat(id, &price, minV, maxV, fmt.c_str());
 
-		// Маркер лучшей цены на шкале слайдера
 		const ImVec2 rmin = ImGui::GetItemRectMin();
 		const ImVec2 rmax = ImGui::GetItemRectMax();
 		const float grab = ImGui::GetStyle().GrabMinSize;
@@ -273,8 +271,8 @@ public:
 		ImGui::End();
 		popStyle();
 	}
-	void renderMainWindow(FPS& fps, MarketSystem& drone, BuildingSettings& build) {
-		auto comp = drone.getComp();
+	void renderMainWindow(FPS& fps, MarketSystem& market, BuildingSettings& build) {
+		auto comp = market.getComp();
 
 		pushStyle();
 
@@ -306,12 +304,12 @@ public:
 				toggleSmall("DEV WINDOW", showDev, false);
 		}
 
-		ImGui::BeginDisabled(!drone.getPlacedEquip().empty() || canTakeObj);
+		ImGui::BeginDisabled(!market.getPlacedEquip().empty() || canTakeObj);
 
 		if (ImGui::Combo(returnStringFromLang("SLCT_LANG").c_str(), &idxLang, langs.data(), langs.size())) {
 			currLang = langs[idxLang];
 			changePlayerConfig("CURR_LANG", currLang, "config.json");
-			drone.reInitListes();
+			market.reInitListes();
 		}
 
 		ImGui::EndDisabled();
@@ -355,7 +353,7 @@ public:
 
 		popStyle();
 	}
-	void renderBuyingWindow(MarketSystem& drone, BuildingSettings& build, const float& spacing) {
+	void renderBuyingWindow(MarketSystem& market, BuildingSettings& build, const float& spacing) {
 		if (!buyingWin) return;
 		
 		pushStyle();
@@ -364,7 +362,7 @@ public:
 		ImGui::SetNextWindowSize(ImVec2(350.0f, 650.0f), ImGuiCond_FirstUseEver);
 
 		if (ImGui::Begin(returnStringFromLang("WIN_COMM").c_str(), &buyingWin)) {
-			auto equip = drone.getEquipPrice();
+			auto equip = market.getEquipPrice();
 
 			ImGui::Text(returnStringFromLang("PROD_IN_CARD").c_str());
 			ImGui::SameLine();
@@ -381,13 +379,13 @@ public:
 			const float btnWidth = (ImGui::GetContentRegionAvail().x - spacing) * 0.5f;
 
 			for (const auto& [key, value] : equip) {
-				const auto& typeComponents = drone.getEquipTypes()[type];
+				const auto& typeComponents = market.getEquipTypes()[type];
 
 				if (std::ranges::find(typeComponents, key) == typeComponents.end()) continue;
 
 				ImGui::PushID(key.c_str());
 
-				ImGui::ImageButton(key.c_str(), (ImTextureID)(intptr_t)drone.returnCompPreview(key),
+				ImGui::ImageButton(key.c_str(), (ImTextureID)(intptr_t)market.returnCompPreview(key),
 					ImVec2(60, 60));
 
 				if (std::ranges::find(card, key) != card.end()) ImGui::TextColored(colGreen, "%s - %.1f$", key.c_str(), value);
@@ -423,7 +421,7 @@ public:
 
 					for (auto& p : getDataForPlayer().players) myBalance = p.balance;
 
-					drone.sendPackage(card, build);
+					market.sendPackage(card, build);
 					card.clear();
 				}
 				else ImGui::TextColored(colRed, returnStringFromLang("NOT_ENOUGH_MONEY").c_str());
@@ -471,7 +469,7 @@ public:
 		ImGui::End();
 		popStyle();
 	}
-	void renderPricesWindow(MarketSystem& drone) {
+	void renderPricesWindow(MarketSystem& market) {
 		if (!showPrices) return;
 
 		pushStyle();
@@ -492,22 +490,22 @@ public:
 			ImGui::PushItemWidth(-FLT_MIN);
 
 			priceSlider(returnStringFromLang("ENTER_PRICE_FOR_DRN_BUY").c_str(),
-				"##p1", priceForT1, getCost(drone.getBaseEquip()[7], drone), minValue, maxValue);
+				"##p1", priceForT1, getCost(market.getBaseEquip()[7], market), minValue, maxValue);
 
 			ImGui::TextColored(colDim, "%s", returnStringFromLang("ENTER_PRICE_FOR_DRN_ASSEMBLE").c_str());
 			ImGui::InputFloat("2##", &priceForT2);
 
 			priceSlider(returnStringFromLang("ENTER_PRICE_FOR_GOGGLES").c_str(),
-				"##p3", priceForGoggles1, getCost(drone.getBaseEquip()[6], drone), minValue, maxValue);
+				"##p3", priceForGoggles1, getCost(market.getBaseEquip()[6], market), minValue, maxValue);
 
 			priceSlider(returnStringFromLang("ENTER_PRICE_FOR_GOGGLES2").c_str(),
-				"##p4", priceForGoggles2, getCost(drone.getBaseEquip()[15], drone), minValue, maxValue);
+				"##p4", priceForGoggles2, getCost(market.getBaseEquip()[15], market), minValue, maxValue);
 
 			priceSlider(returnStringFromLang("ENTER_PRICE_FOR_CONTROLLER").c_str(),
-				"##p5", priceForController1, getCost(drone.getBaseEquip()[5], drone), minValue, maxValue);
+				"##p5", priceForController1, getCost(market.getBaseEquip()[5], market), minValue, maxValue);
 
 			priceSlider(returnStringFromLang("ENTER_PRICE_FOR_CONTROLLER2").c_str(),
-				"##p6", priceForController2, getCost(drone.getBaseEquip()[14], drone), minValue, maxValue);
+				"##p6", priceForController2, getCost(market.getBaseEquip()[14], market), minValue, maxValue);
 
 			priceForT2 = std::clamp(priceForT2, minValue, maxValue);
 
@@ -573,11 +571,11 @@ public:
     	ImGui::EndPopup();
 	}
 	}
-	void renderAll(FPS& fps, MarketSystem& drone, BuildingSettings& buildSettings,
+	void renderAll(FPS& fps, MarketSystem& market, BuildingSettings& buildSettings,
 		Building& build, Sound& sound) {
-		renderMainWindow(fps, drone, buildSettings);
+		renderMainWindow(fps, market, buildSettings);
 		renderPerformanceWindow(fps);
-		renderPricesWindow(drone);
+		renderPricesWindow(market);
 		renderNamesWindow();
 		renderBalanceRatingWindow();
 		renderOtherWindow(build);
@@ -587,7 +585,7 @@ public:
 
 		const float spacing = ImGui::GetStyle().ItemSpacing.x;
 
-		renderBuyingWindow(drone, buildSettings, spacing);
+		renderBuyingWindow(market, buildSettings, spacing);
 
 		if(recoveryStat){
 			recoveryLang();
