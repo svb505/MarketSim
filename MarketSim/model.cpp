@@ -836,7 +836,7 @@ void OBJModel::DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
 
             glPushMatrix();
             glTranslatef(arm.px, arm.py, arm.pz);
-            glRotatef(-90.0f, 1, 0, 0);          
+            glRotatef(-80.0f, 1, 0, 0);          
             glTranslatef(-arm.px, -arm.py, -arm.pz);
             DrawRange(arm.start, arm.start + arm.count);
             glPopMatrix();
