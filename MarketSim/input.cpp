@@ -44,6 +44,8 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
 
     bool pressE = isPressed(window, GLFW_KEY_E, prevE);
 
+    iInWalking = false;
+    
     if (pressE) {
         if (canDrawEquipModel && placeObj) {
             drone.addPlacedObj(objName, point);
@@ -51,18 +53,15 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
             canDrawEquipModel = false;
             objName.clear();
             placeObj = false;
+            raiseTheArms = false;
         }
         else if (!canDrawEquipModel && canTakeObj) {
             auto& boxes = drone.getOrderEquip();
 
             for (auto& box : boxes) {
-                if (!box.render)
-                    continue;
+                if (!box.render) continue;
 
-                if (!canInteract(cam.getCamPos(),
-                    cam.getCamForward(),
-                    box.pos,
-                    4.0f))
+                if (!canInteract(cam.getCamPos(),cam.getCamForward(), box.pos, 4.0f))
                     continue;
 
                 if (box.currentIndex >= 0 &&
@@ -71,6 +70,7 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
                     objName = box.equip[box.currentIndex];
                     ++box.currentIndex;
 
+                    raiseTheArms = true;
                     canDrawEquipModel = true;
                     break;
                 }
@@ -81,12 +81,15 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
             canCreateDrone = false;
             objName = getStringFromJson("DRONE_Assemblee");
             canDrawEquipModel = true;
+            raiseTheArms = true;
         }
     }
     if (isPressed(window, GLFW_KEY_LEFT_ALT, prevAlt)) hideCursor = !hideCursor;
     if (isDown(window, GLFW_KEY_LEFT_SHIFT)) currentSpeed *= 2;
     if (isDown(window, GLFW_KEY_ESCAPE)) glfwSetWindowShouldClose(window, true);
     if (isDown(window, GLFW_KEY_W)) {
+        iInWalking = true;
+
         auto& src = sound.sources["Steps"];
 
         ALint state;
@@ -106,6 +109,8 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
         pos.z += forwardZ * currentSpeed * dt;
     }
     if (isDown(window, GLFW_KEY_S)) {
+        iInWalking = true;
+
         auto& src = sound.sources["Steps"];
 
         ALint state;
@@ -124,6 +129,8 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
         pos.z -= forwardZ * currentSpeed * dt;
     }
     if (isDown(window, GLFW_KEY_A)) {
+        iInWalking = true;
+
         auto& src = sound.sources["Steps"];
 
         ALint state;
@@ -142,6 +149,8 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
         pos.z += rightZ * currentSpeed * dt;
     }
     if (isDown(window, GLFW_KEY_D)) {
+        iInWalking = true;
+
         auto& src = sound.sources["Steps"];
 
         ALint state;

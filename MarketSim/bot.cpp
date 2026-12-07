@@ -328,7 +328,8 @@ bool Bot::takeDrone(MarketSystem& market){
 
     return false;
 }
-void Bot::update(float dt,Camera& cam, MarketSystem& market,Building& building,Sound& sound, bool moving){
+void Bot::update(float dt,Camera& cam, MarketSystem& market,Building& building,
+    Sound& sound, bool moving){
     if (!active || !isOpen) return;
 
     float target = moving ? 1.0f : 0.0f;

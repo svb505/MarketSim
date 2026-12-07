@@ -268,6 +268,7 @@ bool OBJModel::LoadFromCache(const std::string& objPath, const std::string& cach
         }
     }
 
+    BuildArmRig();
     BuildLegRig();
 
     return true;
@@ -631,6 +632,7 @@ bool OBJModel::LoadOBJ(const std::string& filename, float scale) {
         };
     }
 
+    BuildArmRig();
     BuildLegRig();
     if (!SaveCache(filename, cachePath, mtlPath)) LOG_WARN(std::format("Cannot write cache: {}", cachePath));
 
@@ -743,9 +745,39 @@ void OBJModel::Draw(svbmath::Vec3 pos, float yaw, float pitch) {
 
     glPopMatrix();
 }
+void OBJModel::BuildArmRig() {
+    armRig.clear();
 
+    auto find = [&](const std::string& n) -> const ObjPart* {
+        for (const auto& p : parts) if (p.name == n) return &p;
+        return nullptr;
+        };
+
+    for (const char* side : { "_l", "_r" }) {
+        const ObjPart* sh = find(std::string("shoulder") + side);
+        if (!sh) continue;
+
+        // пивот — центр сустава плеча
+        const float px = (sh->bounds.min.x + sh->bounds.max.x) * 0.5f;
+        const float py = (sh->bounds.min.y + sh->bounds.max.y) * 0.5f;
+        const float pz = (sh->bounds.min.z + sh->bounds.max.z) * 0.5f;
+        const float dir = (side[1] == 'l') ? 1.0f : -1.0f;
+
+        for (const char* base : { "sleeve", "shoulder", "elbow", "hand", "thumb" }) {
+            if (const ObjPart* p = find(std::string(base) + side)) {
+                LimbRig r;
+                r.start = p->startVertex; r.count = p->vertexCount;
+                r.px = px; r.py = py; r.pz = pz; r.side = dir;
+                r.ky = r.kz = r.kh = 0.0f;   // для рук сгиб не используется
+                armRig.push_back(r);
+            }
+        }
+    }
+    std::sort(armRig.begin(), armRig.end(),
+        [](const LimbRig& a, const LimbRig& b) { return a.start < b.start; });
+}
 void OBJModel::DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
-    float walkPhase, float intensity, float swingDeg) {
+    float walkPhase, float intensity, float swingDeg, bool raiseArms) {
     if (legRig.empty()) { Draw(pos, yaw, pitch); return; }
 
     glEnable(GL_DEPTH_TEST);
@@ -795,7 +827,24 @@ void OBJModel::DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
 
         cursor = leg.start + leg.count;
     }
-    DrawRange(cursor, vertices.size());
+    if (!raiseArms || armRig.empty()) {
+        DrawRange(cursor, vertices.size());      
+    }
+    else {
+        for (const auto& arm : armRig) {
+            DrawRange(cursor, arm.start);
+
+            glPushMatrix();
+            glTranslatef(arm.px, arm.py, arm.pz);
+            glRotatef(-90.0f, 1, 0, 0);          
+            glTranslatef(-arm.px, -arm.py, -arm.pz);
+            DrawRange(arm.start, arm.start + arm.count);
+            glPopMatrix();
+
+            cursor = arm.start + arm.count;
+        }
+        DrawRange(cursor, vertices.size());
+    }
 
     TeardownArrays();
     glPopMatrix();

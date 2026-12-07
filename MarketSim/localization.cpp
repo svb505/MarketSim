@@ -88,7 +88,7 @@ json baseLang = {
         { "STAT_ST_FOR_DAY", "Durée moyenne des sessions : " },
         { "RECOVERY_LANG", "Récupération de configue de langue" },
         { "WINTER_MODE", "Mode l'hiver" },
-        {"MAX_RENDER":"Distance maximale de render"}
+        {"MAX_RENDER","Distance maximale de render"}
     } },
 
     { "EN",{
@@ -168,7 +168,7 @@ json baseLang = {
         { "STAT_ST_FOR_DAY", "Average session time: " },
         { "RECOVERY_LANG", "Recovery language config" },
         { "WINTER_MODE", "Winter mode" },
-        {"MAX_RENDER":"Max render distance"}
+        {"MAX_RENDER","Max render distance"}
     } },
 
     { "RU",{
@@ -248,7 +248,7 @@ json baseLang = {
         { "STAT_ST_FOR_DAY", "Средняя продолжительность сессии: " },
         { "RECOVERY_LANG", "Восстановление языкового конфига" },
         { "WINTER_MODE", "Зимний режим" },
-        {"MAX_RENDER":"Максимальная дальность прорисовки"}
+        {"MAX_RENDER","Максимальная дальность прорисовки"}
     } }
 };
 

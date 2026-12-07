@@ -49,6 +49,7 @@ private:
     std::vector<MaterialGroup> materialGroups;
     std::vector<Material> materials;
     std::vector<LimbRig> legRig;
+    std::vector<LimbRig> armRig;
 
     GLuint vbo = 0;
     GLuint texture = 0;
@@ -80,8 +81,11 @@ public:
     void CreateVBO();
     void Draw(svbmath::Vec3 pos, float yaw, float pitch);
 
+    void BuildArmRig();
+
     void DrawWalking(svbmath::Vec3 pos, float yaw, float pitch,
-        float walkPhase, float intensity = 1.0f, float swingDeg = 35.0f);
+        float walkPhase, float intensity = 1.0f, float swingDeg = 35.0f,
+        bool raiseArms = false);
 
     ~OBJModel();
 };

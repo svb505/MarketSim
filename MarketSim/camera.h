@@ -26,6 +26,8 @@ struct CameraParams {
 
 class Camera {
 private:
+    const float forwardOffset = 0.3f;
+
     CameraParams camParams;
 
     svbmath::Vec3 cameraPos = { 0.0f, 1.6f, 5.0f };

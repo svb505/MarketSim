@@ -20,7 +20,7 @@ void Camera::setupCamera() {
     glLoadIdentity();
 
     if (camParams.cameraPitch > 89.0f) camParams.cameraPitch = 89.0f;
-    if (camParams.cameraPitch < -89.0f) camParams.cameraPitch = -10.0f;
+    if (camParams.cameraPitch < -80.0f) camParams.cameraPitch = -10.0f;
     if (cameraPos.y < 0.0f) cameraPos.y = 0.0f;
 
     float yawRad = camParams.cameraYaw * 3.1415926f / 180.0f;
@@ -28,8 +28,11 @@ void Camera::setupCamera() {
 
     cameraForward = { cos(pitchRad) * sin(yawRad), sin(pitchRad), cos(pitchRad) * cos(yawRad) };
 
-    gluLookAt(cameraPos.x, cameraPos.y, cameraPos.z, cameraPos.x + cameraForward.x, 
-        cameraPos.y + cameraForward.y, cameraPos.z + cameraForward.z, 0, 1, 0);
+    float ex = cameraPos.x + cameraForward.x * forwardOffset;
+    float ez = cameraPos.z + cameraForward.z * forwardOffset;
+
+    gluLookAt(ex, cameraPos.y, ez, ex + cameraForward.x, cameraPos.y + cameraForward.y, ez + cameraForward.z,
+        0, 1, 0);
     
 }
 svbmath::Vec3 Camera::returnForwardVector() {

@@ -1,6 +1,7 @@
 #ifndef GL_MULTISAMPLE
 #define GL_MULTISAMPLE 0x809D
 #endif
+#define NOMINMAX
 #include <windows.h>
 #include "glad/glad.h"
 #define GLFW_INCLUDE_NONE
@@ -45,6 +46,7 @@
 #include "jsonParcer.h"
 #include "statistick.h"
 #include "weather.h"
+#include <cmath>
 
 using json = nlohmann::json;
 
@@ -53,6 +55,7 @@ json mapJson;
 Camera cam;
 Building build;
 OBJModel base;
+OBJModel personage;
 Decorations decor;
 Sound sound;
 Bot bot;
@@ -295,7 +298,14 @@ int main() {
 
     bot.init(window);
 
+    personage.LoadOBJ("res/models/human/man.obj",1.0f);
+    personage.LoadTexture("res/models/human/man_texture2.png");
+    personage.CreateVBO();
+
     for (auto& p : getDataForPlayer().players) ratings.push_back(p.rating);
+
+    float myWalkBlend = 0.0f;
+    float myWalkPhase = 0.0f;
 
     while (!glfwWindowShouldClose(window)) {
         ImGui_ImplOpenGL3_NewFrame();
@@ -331,6 +341,18 @@ int main() {
         market.checkIfCanPlaceInShelf(cam);
 
         bot.draw();
+
+        float target = iInWalking ? 1.0f : 0.0f;
+
+        myWalkBlend += (target - myWalkBlend) * std::min(1.0f, (float)fpsVars.deltaTime * 10.0f);
+
+        if (target) myWalkPhase += fpsVars.deltaTime * 8.0f;
+
+        auto pos = cam.getCamPos();
+        auto params = cam.getCamParams();
+
+        personage.DrawWalking({ pos.x, 0.0f, pos.z }, params.cameraYaw, 0.0f,myWalkPhase,
+            iInWalking ? myWalkBlend : 0.0f,   35.0f, canDrawEquipModel);
 
         if (isWinter) {
             weat.update(cam, build.getBuildSettings(),fpsVars.deltaTime);

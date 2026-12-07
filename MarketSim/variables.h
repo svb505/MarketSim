@@ -45,3 +45,5 @@ extern int lvlTwoRequiredPurchases;
 extern int lvlThreeRequiredPurchases;
 extern bool isWinter;
 extern int sessionNumber;
+extern bool iInWalking;
+extern bool raiseTheArms;
