@@ -13,12 +13,7 @@
 #include "marketSystem.h"
 #include "svbmath.h"
 
-extern float height;
-extern int step;
 extern float yaw;
-extern float pitch;
-
-extern svbmath::Vec3 secCam;
 
 void setHeight(float h);
 float getHeight();

@@ -160,6 +160,7 @@ int main() {
     CameraParams& params = cam.getCamParams();
 
     MAX_RENDER_DIST = getFloatFromJson("MAX_RENDER_DIST");
+    sensitivity = getFloatFromJson("MOUSE_SENS");
 
     if (!dbIsExists()) createDb();
 
@@ -186,7 +187,7 @@ int main() {
     ECRAN_H = mode->height;
 
     glfwWindowHint(GLFW_SAMPLES, 16);
-    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V2.9.1", monitor, NULL);
+    GLFWwindow* window = glfwCreateWindow(ECRAN_W, ECRAN_H, "FPV Market - V3.2.3", monitor, NULL);
 
     if (!window) {
         LOG_ERROR("Failed to create window");
@@ -447,6 +448,7 @@ int main() {
 
     changePlayerConfig("WINTER", isWinter, "config.json");
     changePlayerConfig("MAX_RENDER_DIST", MAX_RENDER_DIST, "config.json");
+    changePlayerConfig("MOUSE_SENS", sensitivity, "config.json");
 
     saveDayToDb(day);
     saveLevelAndPurchasesToDb(level,purchasesForSession);

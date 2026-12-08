@@ -14,11 +14,7 @@
 #include <iostream>
 
 float height = 3.8f;
-int step = 3;
 float yaw = 135.0f;
-float pitch = -20.0f;
-
-svbmath::Vec3 secCam = { 1.0f, 0.6f, -1.0f };
 
 void setHeight(float h) { height = h; }
 float getHeight() { return height; }
@@ -38,22 +34,19 @@ void drawSecurityCam(int ECRANW, int ECRANH, Camera& cam, Bot& bot, Building& bu
 
     svbmath::Vec3 c = build.getBuildSettings().storeCenter;
 
-    // ---- настройки камеры ----
-    float camHeight = 2.5f;     // ВЫСОТА КАМЕРЫ, меняй это число
-    float horizDist = 12.0f;    // расстояние от центра магазина по горизонтали
-    float targetY = 0.8f;     // на какую высоту смотрим
-    float ceilingY = 3.0f;     // выше этого уровня всё срезается
-    float cutDist = 3.0f;     // насколько срезаются ближние стены
+    float camHeight = 2.5f;    
+    float horizDist = 12.0f;    // distance from store center
+    float targetY = 0.8f;     //
+    float ceilingY = 3.0f;     // 
+    float cutDist = 3.0f;     //
 
     float yawRad = yaw * 3.1415926f / 180.0f;
     float hx = cos(yawRad), hz = sin(yawRad);
 
-    // ---- проекция (один раз) ----
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(-size * aspect, size * aspect, -size, size, 0.1f, horizDist * 2.0f);
 
-    // ---- вид (один раз) ----
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(c.x - hx * horizDist, camHeight, c.z - hz * horizDist,
@@ -62,7 +55,6 @@ void drawSecurityCam(int ECRANW, int ECRANH, Camera& cam, Bot& bot, Building& bu
 
     glClear(GL_DEPTH_BUFFER_BIT);
 
-    // ---- плоскости отсечения (после gluLookAt) ----
     GLdouble roof[4] = { 0, -1, 0, ceilingY };
     glClipPlane(GL_CLIP_PLANE0, roof);
     glEnable(GL_CLIP_PLANE0);
@@ -71,7 +63,6 @@ void drawSecurityCam(int ECRANW, int ECRANH, Camera& cam, Bot& bot, Building& bu
     glClipPlane(GL_CLIP_PLANE1, wall);
     glEnable(GL_CLIP_PLANE1);
 
-    // ---- отрисовка сцены ----
     bot.draw();
 
     auto pos = cam.getCamPos();
@@ -87,7 +78,6 @@ void drawSecurityCam(int ECRANW, int ECRANH, Camera& cam, Bot& bot, Building& bu
     glDisable(GL_CLIP_PLANE0);
     glDisable(GL_CLIP_PLANE1);
 
-    // ---- рамка ----
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(0, miniW, 0, miniH, -1, 1);
@@ -106,7 +96,6 @@ void drawSecurityCam(int ECRANW, int ECRANH, Camera& cam, Bot& bot, Building& bu
     glEnd();
     glEnable(GL_DEPTH_TEST);
 
-    // ---- возврат основной камеры ----
     glViewport(0, 0, ECRANW, ECRANH);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();

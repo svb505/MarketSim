@@ -76,7 +76,8 @@
         "WINDOWS": "Windows",
         "WINTER_MODE": "Winter mode",
         "WIN_COMM": "Order window",
-        "MAX_RENDER":"Max render distance"
+        "MAX_RENDER":"Max render distance",
+        "MOUSE_SENS":"Mouse sensitivity"
     },
     "FR": {
         "ADD_TO_CARD": "Ajouter à panier",
@@ -155,7 +156,8 @@
         "WINDOWS": "Fenêtres",
         "WINTER_MODE": "Mode l'hiver",
         "WIN_COMM": "Fenêtre de commande",
-        "MAX_RENDER":"Distance maximale de render"
+        "MAX_RENDER":"Distance maximale de render",
+        "MOUSE_SENS":"Sensibilité de la souris"
     },
     "RU": {
         "ADD_TO_CARD": "Добавить в корзину",
@@ -234,6 +236,7 @@
         "WINDOWS": "Окна",
         "WINTER_MODE": "Зимний режим",
         "WIN_COMM": "Окно заказов",
-        "MAX_RENDER":"Максимальная дальность прорисовки"
+        "MAX_RENDER":"Максимальная дальность прорисовки",
+        "MOUSE_SENS":"Чувствительность мыши"
     }
 }

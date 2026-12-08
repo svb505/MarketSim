@@ -1,5 +1,5 @@
 {
-    "sessionN": 96,
+    "sessionN": 100,
     "statistick": {
         "session0": {
             "loses": 1300,
@@ -576,6 +576,30 @@
             "purchases": 0,
             "salles": 1,
             "sessionTime": 34.88804244995117
+        },
+        "session96": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 7.5581583976745605
+        },
+        "session97": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 24.300018310546875
+        },
+        "session98": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 9.619365692138672
+        },
+        "session99": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 6.178706169128418
         }
     }
 }

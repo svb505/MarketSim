@@ -214,6 +214,13 @@ public:
 				0.0f, 100.0f);
 			ImGui::PopItemWidth();
 
+			ImGui::Text(returnStringFromLang("MOUSE_SENS").c_str());
+
+			ImGui::PushItemWidth(250.0f);
+			ImGui::SliderFloat("##MOUSE_SENS", &sensitivity,
+				0.0f, 20.0f);
+			ImGui::PopItemWidth();
+
 			
 
 			ImGui::PopItemWidth();
