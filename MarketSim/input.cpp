@@ -183,4 +183,8 @@ void processInput(GLFWwindow* window, Camera& cam, MarketSystem& drone,float dt,
         pos.z -= rightZ * currentSpeed * dt;
     }
     if (isPressed(window, GLFW_KEY_F11, prevF11)) toggleFullscreen(window);
+    if (isDown(window, GLFW_KEY_G)) {
+        auto p = cam.getCamPos();
+        std::cout << p.x << " " << p.y << " " << p.z << "\n";
+    };
 }

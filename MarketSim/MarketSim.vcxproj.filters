@@ -123,6 +123,9 @@
     <ClCompile Include="marketSystem.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="securityCamera.cpp">
+      <Filter>Исходные файлы\Gameplay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="bounds.h">
@@ -214,6 +217,9 @@
     </ClInclude>
     <ClInclude Include="marketSystem.h">
       <Filter>Исходные файлы</Filter>
+    </ClInclude>
+    <ClInclude Include="securityCamera.h">
+      <Filter>Исходные файлы\Gameplay</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

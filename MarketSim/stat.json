@@ -1,5 +1,5 @@
 {
-    "sessionN": 60,
+    "sessionN": 96,
     "statistick": {
         "session0": {
             "loses": 1300,
@@ -343,11 +343,131 @@
             "salles": 0,
             "sessionTime": 5.704478740692139
         },
+        "session60": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 13.874442100524902
+        },
+        "session61": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 25.931499481201172
+        },
+        "session62": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.521369934082031
+        },
+        "session63": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.221138954162598
+        },
+        "session64": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 8.348204612731934
+        },
+        "session65": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.6316752433776855
+        },
+        "session66": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.306250095367432
+        },
+        "session67": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 3.900347948074341
+        },
+        "session68": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.075806617736816
+        },
+        "session69": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.377306938171387
+        },
         "session7": {
             "loses": 0,
             "purchases": 0,
             "salles": 0,
             "sessionTime": 8.521180152893066
+        },
+        "session70": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.401745796203613
+        },
+        "session71": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 8.119606018066406
+        },
+        "session72": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 26.04949951171875
+        },
+        "session73": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 10.862313270568848
+        },
+        "session74": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 8.915229797363281
+        },
+        "session75": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 10.729619026184082
+        },
+        "session76": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.55257511138916
+        },
+        "session77": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 17.04998016357422
+        },
+        "session78": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.150746822357178
+        },
+        "session79": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 11.680070877075195
         },
         "session8": {
             "loses": 0,
@@ -355,11 +475,107 @@
             "salles": 0,
             "sessionTime": 27.139894485473633
         },
+        "session80": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 15.485370635986328
+        },
+        "session81": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 3.8247597217559814
+        },
+        "session82": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.921136379241943
+        },
+        "session83": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.96423864364624
+        },
+        "session84": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.058536529541016
+        },
+        "session85": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 9.389973640441895
+        },
+        "session86": {
+            "loses": 4000,
+            "purchases": 0,
+            "salles": 5,
+            "sessionTime": 66.87933349609375
+        },
+        "session87": {
+            "loses": 3000,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 16.23411750793457
+        },
+        "session88": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.605241298675537
+        },
+        "session89": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 6.735586166381836
+        },
         "session9": {
             "loses": 0,
             "purchases": 0,
             "salles": 0,
             "sessionTime": 22.08353614807129
+        },
+        "session90": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.843477249145508
+        },
+        "session91": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 4.940471649169922
+        },
+        "session92": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 7.582422733306885
+        },
+        "session93": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 11.107128143310547
+        },
+        "session94": {
+            "loses": 0,
+            "purchases": 0,
+            "salles": 0,
+            "sessionTime": 5.047934532165527
+        },
+        "session95": {
+            "loses": 100,
+            "purchases": 0,
+            "salles": 1,
+            "sessionTime": 34.88804244995117
         }
     }
 }

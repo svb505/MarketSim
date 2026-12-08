@@ -11,6 +11,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 
+#include "securityCamera.h"
 #include <iostream>
 #include <cmath>
 #include "camera.h"
@@ -425,6 +426,11 @@ int main() {
         if (market.getShowText()) {
             RenderTextHUD(ECRAN_W / 2, ECRAN_H / 2, 1.0f, 0.0f, 0.0f,
                 "Your package has arrived", ECRAN_W, ECRAN_H);
+        }
+
+        if (build.isSecuritySystem()) {
+            drawSecurityCam(ECRAN_W, ECRAN_H, cam, bot, build, personage, base, market, fpsVars.deltaTime,
+                myWalkBlend, myWalkPhase);
         }
 
         countDays(fpsVars.deltaTime);

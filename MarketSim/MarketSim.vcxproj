@@ -164,6 +164,7 @@
     <ClCompile Include="profiler.cpp" />
     <ClCompile Include="renders.cpp" />
     <ClCompile Include="RoadRenderer.cpp" />
+    <ClCompile Include="securityCamera.cpp" />
     <ClCompile Include="statistick.cpp" />
     <ClCompile Include="svbmath.cpp" />
     <ClCompile Include="svbRandom.cpp" />
@@ -195,6 +196,7 @@
     <ClInclude Include="profiler.h" />
     <ClInclude Include="renders.h" />
     <ClInclude Include="RoadRenderer.h" />
+    <ClInclude Include="securityCamera.h" />
     <ClInclude Include="sound.h" />
     <ClInclude Include="statistick.h" />
     <ClInclude Include="svbmath.h" />
